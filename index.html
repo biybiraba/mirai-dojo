@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIRAI DOJO — Education Center Management & Learning Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          },
+          colors: {
+            blushBg: '#FDF7F8',
+            roseSoft: '#F6ECEE',
+            wineDeep: '#3A0B1A',
+            wine: '#5B142B',
+            wineMid: '#7A1E3D',
+            wineLight: '#9E3356',
+            gold: '#C89B3C',
+            ink: '#1E1418',
+            wineBorder: '#E8D5DA',
+            matcha: '#1D7A57'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #FDF7F8; color: #1E1418; font-family: 'Inter', sans-serif; }
+    .card-wine { background: #FFFFFF; border: 1px solid #E8D5DA; border-radius: 18px; box-shadow: 0 2px 10px rgba(91, 20, 43, 0.04); }
+    .card-tinted { background: #F6ECEE; border: 1px solid #E8D5DA; border-radius: 18px; }
+    .btn-wine { background: linear-gradient(135deg, #5B142B 0%, #7A1E3D 100%); color: #FFFFFF; transition: all 0.15s ease; }
+    .btn-wine:hover { background: linear-gradient(135deg, #4A0F22 0%, #681732 100%); transform: translateY(-1px); }
+    .sidebar-velvet { background: linear-gradient(180deg, #3A0B1A 0%, #5B142B 100%); color: #FDF7F8; }
+    .nav-active { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border: 1px solid rgba(200, 155, 60, 0.45); }
+    .nav-idle { color: rgba(253, 247, 248, 0.78); border: 1px solid transparent; }
+    .nav-idle:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+    .hero-wine { background: linear-gradient(135deg, #3A0B1A 0%, #681732 60%, #8E2443 100%); color: #FFFFFF; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #D4B5BE; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- AUTHENTICATION SCREEN (Shown when not logged in) -->
+  <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-wineDeep via-wine to-wineMid">
+    <div class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 bg-white rounded-3xl overflow-hidden shadow-2xl border border-gold/30">
+      <!-- Left Wine Editorial Panel -->
+      <div class="md:col-span-5 sidebar-velvet p-7 flex flex-col justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-white/15 border border-gold/40 flex items-center justify-center font-display font-extrabold text-base text-white">未来</div>
+            <div>
+              <h1 class="font-display font-extrabold text-xl tracking-tight text-white">MIRAI DOJO</h1>
+              <p id="authTagline" class="text-xs text-rose-100/80">Education Center Operating System</p>
+            </div>
+          </div>
+          <h2 id="authHeroTitle" class="font-display font-bold text-2xl text-white mt-8 leading-snug">Less admin work. More teaching and learning.</h2>
+          <p id="authHeroSub" class="text-xs text-rose-100/85 mt-3 leading-relaxed">
+            Private, role-isolated workspaces for Teachers, Students, Parents, and Administrators. Sign in with your own credentials to access your dashboard.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs text-rose-100 space-y-1">
+          <p class="font-bold text-amber-200" id="authSecNoteTitle">Strict Account Isolation</p>
+          <p id="authSecNoteBody">Teachers cannot enter student or parent accounts, and parents only see their linked child's progress.</p>
+        </div>
+      </div>
+
+      <!-- Right Sign-In Form -->
+      <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5 bg-blushBg">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="authFormHeading" class="font-display font-extrabold text-xl text-wineDeep">Sign In</h3>
+            <div class="flex items-center bg-roseSoft p-1 rounded-xl border border-wineBorder">
+              <button data-set-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold">EN</button>
+              <button data-set-lang="uz" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold">UZ</button>
+            </div>
+          </div>
+          <p id="authFormSub" class="text-xs text-slate-600 mt-1">Enter your email and password to continue.</p>
+
+          <form id="loginForm" class="mt-5 space-y-3.5">
+            <div>
+              <label id="lblEmail" class="block text-xs font-bold text-wineDeep mb-1">Email</label>
+              <input id="loginEmail" name="email" type="email" required placeholder="teacher@miraidojo.uz" class="w-full px-3.5 py-2.5 rounded-xl border border-wineBorder bg-white text-sm focus:outline-none focus:border-wine" />
+            </div>
+            <div>
+              <label id="lblPassword" class="block text-xs font-bold text-wineDeep mb-1">Password</label>
+              <input id="loginPassword" name="password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-wineBorder bg-white text-sm focus:outline-none focus:border-wine" />
+            </div>
+            <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+            <button id="loginSubmitBtn" type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold shadow-sm">Sign In</button>
+          </form>
+        </div>
+
+        <!-- Demo Credentials Helper for Testing -->
+        <div class="pt-4 border-t border-wineBorder">
+          <p id="demoCredsTitle" class="text-[11px] font-bold uppercase tracking-wider text-wine mb-2">Demo Accounts (Click to autofill)</p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" data-autofill="teacher" class="p-2 rounded-xl border border-wineBorder bg-white hover:bg-roseSoft text-left">
+              <p class="font-bold text-wineDeep" id="demoTeacherLbl">Teacher</p>
+              <p class="text-[11px] text-slate-500 truncate">teacher@miraidojo.uz</p>
+            </button>
+            <button type="button" data-autofill="student" class="p-2 rounded-xl border border-wineBorder bg-white hover:bg-roseSoft text-left">
+              <p class="font-bold text-wineDeep" id="demoStudentLbl">Student</p>
+              <p class="text-[11px] text-slate-500 truncate">student@miraidojo.uz</p>
+            </button>
+            <button type="button" data-autofill="parent" class="p-2 rounded-xl border border-wineBorder bg-white hover:bg-roseSoft text-left">
+              <p class="font-bold text-wineDeep" id="demoParentLbl">Parent</p>
+              <p class="text-[11px] text-slate-500 truncate">parent@miraidojo.uz</p>
+            </button>
+            <button type="button" data-autofill="admin" class="p-2 rounded-xl border border-wineBorder bg-white hover:bg-roseSoft text-left">
+              <p class="font-bold text-wineDeep" id="demoAdminLbl">Administrator</p>
+              <p class="text-[11px] text-slate-500 truncate">admin@miraidojo.uz</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- TOP BAR (NO global role switcher!) -->
+    <header class="sticky top-0 z-40 bg-[#FDF7F8]/95 backdrop-blur border-b border-wineBorder">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl border border-wineBorder bg-white text-wine hover:bg-roseSoft" aria-label="Menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-wineDeep to-wineMid text-white flex items-center justify-center font-display font-extrabold text-sm shadow-sm shrink-0 border border-gold/40">
+            未来
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-wineDeep truncate">MIRAI DOJO</span>
+              <span id="headerRoleBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-wine/10 text-wine border border-wine/20">Teacher</span>
+            </div>
+            <p id="headerRoleSubtitle" class="text-[11px] text-slate-600 truncate">Education Center Platform</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Language Switcher (EN / UZ) -->
+          <div class="flex items-center bg-roseSoft p-1 rounded-xl border border-wineBorder" role="group" aria-label="Language">
+            <button data-set-lang="en" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">EN</button>
+            <button data-set-lang="uz" class="lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition">UZ</button>
+          </div>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="notifBellBtn" class="relative p-2 rounded-xl border border-wineBorder bg-white hover:bg-roseSoft text-wine" aria-label="Notifications">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-wineMid text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-wineBorder rounded-2xl shadow-2xl z-50 overflow-hidden">
+              <div class="px-4 py-3 border-b border-wineBorder flex items-center justify-between bg-roseSoft">
+                <span id="notifPanelTitle" class="font-bold text-sm text-wineDeep">Notifications</span>
+                <button id="markAllReadBtn" class="text-xs font-semibold text-wineMid hover:underline">Mark all read</button>
+              </div>
+              <div id="notifListContainer" class="max-h-80 overflow-y-auto divide-y divide-roseSoft"></div>
+            </div>
+          </div>
+
+          <!-- Reset Demo -->
+          <button id="resetDemoBtn" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-wineBorder bg-white text-xs font-semibold text-wine hover:bg-roseSoft">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span id="resetBtnLbl">Reset</span>
+          </button>
+
+          <!-- Sign Out -->
+          <button id="signOutBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-wine text-white text-xs font-bold hover:bg-wineDeep">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span id="signOutLbl">Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SHELL -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 flex gap-6">
+      <!-- VELVET WINE SIDEBAR -->
+      <aside class="hidden lg:flex flex-col w-64 shrink-0 gap-4">
+        <div class="sidebar-velvet rounded-2xl p-4 shadow-lg">
+          <div class="flex items-center gap-3 pb-3.5 border-b border-white/15">
+            <div id="sidebarAvatar" class="w-11 h-11 rounded-xl bg-white/15 border border-gold/40 text-white font-bold flex items-center justify-center text-sm">KT</div>
+            <div class="min-w-0">
+              <p id="sidebarUserName" class="font-bold text-sm text-white truncate">Kenji Takahashi</p>
+              <p id="sidebarUserRole" class="text-[11px] text-rose-100/80 truncate">Teacher</p>
+            </div>
+          </div>
+          <nav id="desktopNavLinks" class="mt-3.5 space-y-1.5"></nav>
+        </div>
+
+        <div class="card-tinted p-4 space-y-1.5">
+          <p id="sidebarCardTitle" class="text-[11px] font-bold uppercase tracking-wider text-wine">90-Min Lesson Flow</p>
+          <p id="sidebarCardDesc" class="text-xs text-slate-700 leading-relaxed">
+            Fast attendance, advance absence notices, homework grading, AI practice, video catch-up, and Speaking sessions in one place.
+          </p>
+        </div>
+      </aside>
+
+      <!-- MOBILE DRAWER -->
+      <div id="mobileNavDrawer" class="hidden fixed inset-0 z-50 lg:hidden">
+        <div id="mobileNavBackdrop" class="absolute inset-0 bg-black/45"></div>
+        <div class="relative w-72 max-w-[85vw] h-full sidebar-velvet p-4 flex flex-col justify-between shadow-2xl">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-white/15">
+              <span class="font-display font-extrabold text-base text-white">MIRAI DOJO</span>
+              <button id="closeMobileNavBtn" class="p-1.5 rounded-lg text-white/80 hover:bg-white/10">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <nav id="mobileNavLinks" class="mt-4 space-y-1.5"></nav>
+          </div>
+          <button id="mobileSignOutBtn" class="w-full py-2.5 px-3 rounded-xl bg-white/10 border border-white/20 text-xs font-semibold text-white">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <main id="mainContent" class="flex-1 min-w-0 space-y-5"></main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="appModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="modalBackdrop" class="absolute inset-0 bg-wineDeep/50 backdrop-blur-[1px]"></div>
+    <div class="relative bg-white border border-wineBorder rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-wineBorder flex items-center justify-between sticky top-0 bg-roseSoft z-10">
+        <h3 id="modalTitle" class="font-display font-bold text-base text-wineDeep">Title</h3>
+        <button id="modalCloseBtn" class="p-1.5 rounded-lg text-wine hover:bg-white/70">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="appToast" class="hidden fixed bottom-5 right-5 z-50 bg-wineDeep text-white px-4 py-3 rounded-xl shadow-xl border border-gold/40 flex items-center gap-2.5 text-sm font-medium max-w-sm">
+    <span id="toastIcon">✨</span>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mirai_dojo_auth_wine_v3';
+
+    // =========================================================================
+    // BILINGUAL DICTIONARY (Default: English 'en', Switchable to Uzbek 'uz')
+    // =========================================================================
+    const I18N = {
+      en: {
+        tagline: 'Education Center Operating System',
+        heroTitle: 'Less admin work. More teaching and learning.',
+        heroSub: 'Private, role-isolated workspaces for Teachers, Students, Parents, and Administrators. Sign in with your own credentials to access your dashboard.',
+        secNoteTitle: 'Strict Account Isolation',
+        secNoteBody: "Teachers cannot enter student or parent accounts, and parents only see their linked child's progress.",
+        signIn: 'Sign In',
+        signInSub: 'Enter your email and password to continue.',
+        email: 'Email',
+        password: 'Password',
+        invalidCreds: 'Invalid email or password. Try one of the demo accounts below.',
+        demoCreds: 'Demo Accounts (Click to autofill)',
+        signOut: 'Sign Out',
+        reset: 'Reset',
+        notifications: 'Notifications',
+        markAllRead: 'Mark all read',
+        noNotifs: 'No notifications yet.',
+        sidebarCardTitle: '90-Min Lesson Flow',
+        sidebarCardDesc: 'Fast attendance, advance absence notices, homework grading, AI practice, video catch-up, and Speaking sessions in one place.',
+        roles: { teacher: 'Teacher', student: 'Student', parent: 'Parent', admin: 'Administrator' },
+        nav: {
+          overview: 'Dashboard', groups: 'Groups', attendance: 'Smart Attendance',
+          homework: 'Homework', homework_ai: 'Homework & AI Helper', speaking: 'Speaking Club',
+          lessons: 'Videos & Online Class', absence: 'Report Absence', messages: 'Messages',
+          parent_hw: 'Homework & Speaking', people: 'Students & Parents'
+        },
+        status: {
+          present: 'Present', absent: 'Unexplained Absence', late: 'Late', excused: 'Excused',
+          online: 'Online', unmarked: 'Unmarked', sent: 'Sent', approved: 'Approved',
+          clarification: 'Needs Clarification', rejected: 'Rejected', not_started: 'Not Started',
+          submitted: 'Submitted', under_review: 'Under Review', graded: 'Graded',
+          needs_revision: 'Needs Revision', upcoming: 'Scheduled', completed: 'Completed'
+        },
+        welcomeTeacher: 'Welcome',
+        teacherSub: 'Manage your 90-minute lessons, attendance, homework grading, and Speaking sessions efficiently.',
+        takeAttendance: 'Take Attendance',
+        addSpeaking: '+ Schedule Speaking',
+        unexplainedCard: 'Unexplained Absences',
+        unexplainedSub: 'Call student or parent',
+        pendingReqCard: 'Pending Absence Notices',
+        pendingReqSub: 'Submitted in advance',
+        uncheckedHwCard: 'Unchecked Homework',
+        uncheckedHwSub: 'Grade outside class time',
+        upcomingSpkCard: 'Upcoming Speaking',
+        upcomingSpkSub: 'For language groups',
+        urgentTitle: 'Urgent: Absences & Requests',
+        goAttendance: 'Open Attendance →',
+        unexplainedBadge: 'Absent without notice!',
+        requestedLeave: 'requested leave',
+        view: 'Review',
+        callLog: 'Call / Log Result',
+        speakingScheduleTitle: 'Speaking Schedule',
+        manage: 'Manage',
+        groupsTitle: 'Groups Management',
+        newGroup: 'New Group',
+        members: 'Members',
+        addStudent: '+ Student',
+        attendanceTitle: 'Smart Attendance & Absence Tracking',
+        attendanceSub: 'Spot students absent without telling parents, review advance notices, and record follow-up outcomes.',
+        advanceRequestsTitle: 'Advance Absence Notifications',
+        approve: 'Approve',
+        clarify: 'Clarify',
+        reject: 'Reject',
+        hwTitle: 'Homework Grading',
+        hwSub: 'Set deadlines, check submissions outside class time, and assign final grades.',
+        createHw: 'Create Homework',
+        studentCol: 'Student',
+        taskCol: 'Assignment',
+        statusCol: 'Status',
+        scoreCol: 'Score',
+        actionCol: 'Action',
+        checkBtn: 'Check',
+        welcomeStudent: 'Welcome back',
+        studentSub: 'Your deadlines, Speaking sessions, AI practice, and catch-up lessons are organized here.',
+        reportAbsenceBtn: 'Report an Absence',
+        missedBannerLabel: 'Missed Lesson Catch-Up',
+        missedBannerTitle: 'You missed',
+        missedBannerSub: 'Watch the recorded lesson, ask the AI Helper, or join the online catch-up session.',
+        catchUpBtn: 'Catch Up Now →',
+        tasksTab: 'Assignments',
+        aiTab: '✨ AI Helper & Practice Quiz',
+        aiRuleNote: 'AI Helper explains your mistakes and gives practice quizzes. Only your Teacher assigns the official grade.',
+        aiExplainLbl: 'AI Explanation:',
+        takeQuizBtn: 'Start AI Practice Quiz →',
+        quizTitle: 'AI Practice Quiz',
+        mastered: '✓ Mastered',
+        pendingPractice: 'Practice needed',
+        speakingTitle: 'Speaking Club & Sessions',
+        speakingSub: 'Language teachers schedule Speaking slots, send notifications, and leave personalized feedback.',
+        sessionsTab: 'Sessions',
+        vocabTab: 'Speaking Vocabulary',
+        joinBtn: 'Confirm Participation',
+        joinedBtn: '✓ Confirmed',
+        giveFeedback: 'Add Feedback',
+        lessonsTitle: 'Video Lessons & Online Classroom',
+        lessonsSub: 'Catch up on missed lessons with recorded videos, AI summaries, and Zoom/Meet online sessions.',
+        videosTab: 'Videos & Catch-Up',
+        onlineTab: 'Online Classroom (Zoom)',
+        watchVideo: '▶ Watch Video',
+        watchedVideo: '✓ Watched',
+        askAiLesson: '✨ Ask AI Helper',
+        aiCatchupTitle: '✨ AI Missed-Lesson Assistant',
+        aiCatchupSub: 'Grounded in your teacher’s lesson summary and materials — helps you catch up without needing a support teacher.',
+        aiCatchupEmpty: 'Click "Ask AI Helper" on any lesson to get a clear summary and study steps.',
+        onlineArchNote: 'Realistic Online Classroom Architecture: Connect a real Zoom, Google Meet, or WebRTC link. If unconfigured, it clearly shows setup is required.',
+        parentTitle: 'Parent Monitoring Portal',
+        parentSub: 'You only see verified updates for your linked child:',
+        messageTeacher: 'Message Teacher',
+        parentAlertTitle: "Today's Attendance & Alerts",
+        parentAlertBody: 'was marked absent without advance notice for Lesson 12. Video catch-up and AI Helper materials are available.',
+        telegramTitle: 'Telegram Bot Notifications',
+        telegramSub: 'Receive instant alerts for unexplained absences, grades, and deadlines (requires backend webhook).',
+        messagesTitle: 'Messages',
+        messagesSub: 'Direct communication between Teacher, Student, and Parent.',
+        send: 'Send',
+        writeMsg: 'Write a message...',
+        absenceFormTitle: 'Report an Absence in Advance',
+        absenceFormSub: 'Let your teacher and parent know before class if you cannot attend.',
+        absenceDisclaimer: 'Note: Submitting a notice does not mean automatic approval — your teacher will review it.',
+        selectLesson: 'Select Lesson',
+        reason: 'Reason',
+        explanation: 'Explanation',
+        submitNotice: 'Send Notification',
+        noticeHistory: 'Your Submitted Notices'
+      },
+      uz: {
+        tagline: "Ta'lim Markazi Boshqaruv Tizimi",
+        heroTitle: "Kamroq qog'ozbozlik. Ko'proq ta'lim va natija.",
+        heroSub: "O'qituvchi, O'quvchi, Ota-ona va Administratorlar uchun alohida himoyalangan kabinetlar. Tizimga o'z login va parolingiz bilan kiring.",
+        secNoteTitle: 'Qat’iy Akkaunt Izolyatsiyasi',
+        secNoteBody: "Ustoz o'quvchi yoki ota-ona akkauntiga kira olmaydi, ota-onalar esa faqat o'z farzandining natijalarini ko'radi.",
+        signIn: 'Tizimga kirish',
+        signInSub: 'Davom etish uchun email va parolingizni kiriting.',
+        email: 'Email',
+        password: 'Parol',
+        invalidCreds: "Email yoki parol noto'g'ri. Pastdagi namuna akkauntlardan birini sinab ko'ring.",
+        demoCreds: "Namuna akkauntlar (To'ldirish uchun bosing)",
+        signOut: 'Chiqish',
+        reset: 'Tiklash',
+        notifications: 'Bildirishnomalar',
+        markAllRead: "Barchasini o'qilgan qilish",
+        noNotifs: "Hozircha bildirishnomalar yo'q.",
+        sidebarCardTitle: '1.5 Soatlik Dars Oqimi',
+        sidebarCardDesc: "Tezkor davomat, oldindan ruxsat so'rash, vazifa tekshirish, AI mashqlar, video takrorlash va Speaking bir joyda.",
+        roles: { teacher: 'Ustoz', student: "O'quvchi", parent: 'Ota-ona', admin: 'Administrator' },
+        nav: {
+          overview: 'Boshqaruv paneli', groups: 'Guruhlar', attendance: 'Aqlli davomat',
+          homework: 'Uyga vazifa', homework_ai: 'Vazifa va AI Yordamchi', speaking: 'Speaking klubi',
+          lessons: 'Video & Online dars', absence: 'Dars qoldirish', messages: 'Xabarlar',
+          parent_hw: 'Vazifa va Speaking', people: "O'quvchi va ota-onalar"
+        },
+        status: {
+          present: 'Keldi', absent: 'Sababsiz kelmadi', late: 'Kechikdi', excused: 'Sababli',
+          online: 'Onlayn', unmarked: 'Belgilanmagan', sent: 'Yuborildi', approved: 'Tasdiqlandi',
+          clarification: 'Aniqlashtirish kerak', rejected: 'Rad etildi', not_started: 'Boshlanmagan',
+          submitted: 'Topshirildi', under_review: 'Tekshirilmoqda', graded: 'Baholandi',
+          needs_revision: 'Qayta ishlash', upcoming: 'Rejalashtirilgan', completed: 'Yakunlangan'
+        },
+        welcomeTeacher: 'Xush kelibsiz',
+        teacherSub: "1.5 soatlik darslaringizda davomat, vazifa tekshirish va Speaking mashg'ulotlarini qulay boshqaring.",
+        takeAttendance: 'Davomat olish',
+        addSpeaking: '+ Speaking belgilash',
+        unexplainedCard: 'Sababsiz kelmaganlar',
+        unexplainedSub: "Qo'ng'iroq talab etiladi",
+        pendingReqCard: 'Kutilayotgan arizalar',
+        pendingReqSub: 'Oldindan yuborilgan',
+        uncheckedHwCard: 'Tekshirilmagan vazifa',
+        uncheckedHwSub: 'Darsdan tashqari tekshirish',
+        upcomingSpkCard: 'Yaqin Speaking',
+        upcomingSpkSub: 'Til guruhlari uchun',
+        urgentTitle: 'Shoshilinch: Kelmaganlar va Arizalar',
+        goAttendance: "Davomatga o'tish →",
+        unexplainedBadge: 'Xabar bermasdan qolgan!',
+        requestedLeave: "ruxsat so'radi",
+        view: "Ko'rish",
+        callLog: "Qo'ng'iroq / Natija",
+        speakingScheduleTitle: 'Speaking Jadvali',
+        manage: 'Boshqarish',
+        groupsTitle: 'Guruhlar Boshqaruvi',
+        newGroup: 'Yangi guruh',
+        members: "A'zolar",
+        addStudent: "+ O'quvchi",
+        attendanceTitle: 'Aqlli Davomat va Sabablar',
+        attendanceSub: "Ota-onasiga aytmasdan qolganlarni aniqlang, arizalarni ko'ring va aloqa natijasini saqlang.",
+        advanceRequestsTitle: 'Oldindan yuborilgan arizalar',
+        approve: 'Tasdiqlash',
+        clarify: 'Aniqlashtirish',
+        reject: 'Rad etish',
+        hwTitle: 'Uyga Vazifa Tekshirish',
+        hwSub: "Muddat qo'ying, vazifalarni darsdan tashqari tekshiring va yakuniy bahoni qo'ying.",
+        createHw: 'Vazifa yaratish',
+        studentCol: "O'quvchi",
+        taskCol: 'Vazifa',
+        statusCol: 'Holat',
+        scoreCol: 'Ball',
+        actionCol: 'Amal',
+        checkBtn: 'Tekshirish',
+        welcomeStudent: 'Xush kelibsiz',
+        studentSub: "Muddatlar, Speaking mashg'ulotlari, AI mashqlar va qoldirilgan darslar bir joyda.",
+        reportAbsenceBtn: 'Dars qoldirishni xabar berish',
+        missedBannerLabel: 'Qoldirilgan darsni yetib olish',
+        missedBannerTitle: 'Siz ushbu darsni qoldirdingiz:',
+        missedBannerSub: "Video darslikni ko'ring, AI yordamchidan so'rang yoki onlayn darsga qo'shiling.",
+        catchUpBtn: "Darsni o'zlashtirish →",
+        tasksTab: 'Vazifalar',
+        aiTab: '✨ AI Yordamchi & Mashq Testi',
+        aiRuleNote: "AI Yordamchi xatolarni tushuntiradi va mashq testi beradi. Rasmiy yakuniy bahoni esa faqat Ustoz qo'yadi.",
+        aiExplainLbl: 'AI tushuntirishi:',
+        takeQuizBtn: 'AI Mashq / Testni ishlash →',
+        quizTitle: 'AI Mashq Testi',
+        mastered: "✓ O'zlashtirildi",
+        pendingPractice: 'Mashq kutilmoqda',
+        speakingTitle: "Speaking Klubi va Mashg'ulotlar",
+        speakingSub: "Til ustozlari Speaking vaqtini belgilaydi, xabar yuboradi va nutq bo'yicha fikr qoldiradi.",
+        sessionsTab: 'Sessiyalar',
+        vocabTab: "Speaking Lug'at",
+        joinBtn: 'Qatnashishni tasdiqlash',
+        joinedBtn: '✓ Tasdiqlandi',
+        giveFeedback: 'Feedback yozish',
+        lessonsTitle: 'Video Darslar va Online Darsxona',
+        lessonsSub: "Qoldirilgan darslarni video, AI konspekti va Zoom/Meet onlayn darsi orqali o'zlashtiring.",
+        videosTab: 'Video & Qoldirilgan dars',
+        onlineTab: 'Online Darsxona (Zoom)',
+        watchVideo: "▶ Videoni ko'rish",
+        watchedVideo: "✓ Ko'rildi",
+        askAiLesson: "✨ AI dan so'rash",
+        aiCatchupTitle: '✨ AI Qoldirilgan Dars Yordamchisi',
+        aiCatchupSub: "Ustoz joylagan dars konspekti va materiallari asosida mavzuni tushuntirib beradi.",
+        aiCatchupEmpty: "Chap tarafdagi darsda \"AI dan so'rash\" tugmasini bosing.",
+        onlineArchNote: "Real Online Darsxona Arxitekturasi: Haqiqiy Zoom, Google Meet yoki WebRTC havolasi ulanadi.",
+        parentTitle: 'Ota-ona Nazorat Kabineti',
+        parentSub: "Siz faqat o'z farzandingiz bo'yicha tasdiqlangan ma'lumotlarni ko'rasiz:",
+        messageTeacher: 'Ustozga yozish',
+        parentAlertTitle: 'Bugungi davomat va ogohlantirishlar',
+        parentAlertBody: "12-darsda oldindan xabar bermasdan qatnashmadi. Video darslik va AI materiallari yuborildi.",
+        telegramTitle: 'Telegram Bot Xabarnomalari',
+        telegramSub: "Sababsiz dars qoldirish, baholar va muddatlar haqida tezkor xabarlar (Backend webhook talab qiladi).",
+        messagesTitle: 'Xabarlar',
+        messagesSub: "Ustoz, o'quvchi va ota-ona o'rtasida tezkor muloqot.",
+        send: 'Yuborish',
+        writeMsg: 'Xabar yozing...',
+        absenceFormTitle: 'Dars qoldirishni oldindan xabar berish',
+        absenceFormSub: "Darsga bora olmasangiz, ustoz va ota-onangizga oldindan xabar bering.",
+        absenceDisclaimer: "Eslatma: Xabar yuborish avtomatik ruxsat berildi degani emas — ustoz ko'rib chiqadi.",
+        selectLesson: 'Darsni tanlang',
+        reason: 'Sabab',
+        explanation: 'Izoh',
+        submitNotice: 'Xabarnoma yuborish',
+        noticeHistory: 'Yuborilgan arizalar'
+      }
+    };
+
+    function t(key) {
+      const parts = key.split('.');
+      let cur = I18N[appState.lang] || I18N.en;
+      for (const p of parts) {
+        if (cur && typeof cur === 'object' && p in cur) cur = cur[p];
+        else return key;
+      }
+      return cur;
+    }
+
+    function createDefaultData() {
+      return {
+        lang: 'en', // English by default!
+        currentUserEmail: null, // null = show Login screen!
+        activePage: 'overview',
+        selectedLessonId: 'les-101',
+        studentHwTab: 'tasks',
+        lessonsTab: 'videos',
+        speakingTab: 'sessions',
+        activeQuizErrorId: null,
+        quizResultMsg: '',
+        aiCatchupResponse: '',
+
+        accounts: [
+          { id: 'tch-kenji', role: 'teacher', email: 'teacher@miraidojo.uz', pass: 'teach123', name: 'Kenji Takahashi', avatar: 'KT', subtitle: 'Japanese & IELTS Teacher', phone: '+998 90 111 22 33' },
+          { id: 'stu-azizbek', role: 'student', email: 'student@miraidojo.uz', pass: 'study123', name: 'Azizbek Karimov', avatar: 'AK', subtitle: 'Sakura-04 & IELTS-Pro-02', phone: '+998 90 555 12 34' },
+          { id: 'par-bahrom', role: 'parent', email: 'parent@miraidojo.uz', pass: 'parent123', name: 'Bahrom Karimov', avatar: 'BK', subtitle: 'Parent of Azizbek Karimov', phone: '+998 90 777 88 99', childIds: ['stu-azizbek'] },
+          { id: 'adm-dilnoza', role: 'admin', email: 'admin@miraidojo.uz', pass: 'admin123', name: 'Dilnoza Rahimova', avatar: 'DR', subtitle: 'Center Administrator', phone: '+998 90 300 40 50' }
+        ],
+
+        subjects: [
+          { id: 'sub-jp', name: 'Japanese Language', isLanguage: true },
+          { id: 'sub-en', name: 'English / IELTS', isLanguage: true },
+          { id: 'sub-kr', name: 'Korean Language', isLanguage: true },
+          { id: 'sub-math', name: 'Mathematics', isLanguage: false }
+        ],
+
+        students: [
+          { id: 'stu-azizbek', name: 'Azizbek Karimov', phone: '+998 90 555 12 34', parentId: 'par-bahrom', parentName: 'Bahrom Karimov', parentPhone: '+998 90 777 88 99', groupIds: ['grp-sakura-04', 'grp-ielts-02'], xp: 2450, streak: 14 },
+          { id: 'stu-malika', name: 'Malika Tursunova', phone: '+998 91 234 56 78', parentId: 'par-gulnora', parentName: 'Gulnora Tursunova', parentPhone: '+998 91 234 00 11', groupIds: ['grp-sakura-04'], xp: 2610, streak: 19 },
+          { id: 'stu-jasur', name: 'Jasur Alimov', phone: '+998 93 456 78 90', parentId: 'par-rustam', parentName: 'Rustam Alimov', parentPhone: '+998 93 456 00 22', groupIds: ['grp-sakura-04', 'grp-seoul-01'], xp: 1890, streak: 5 },
+          { id: 'stu-madina', name: 'Madina Sobirova', phone: '+998 94 321 65 43', parentId: 'par-lola', parentName: 'Lola Sobirova', parentPhone: '+998 94 321 00 33', groupIds: ['grp-sakura-04', 'grp-ielts-02'], xp: 2180, streak: 9 }
+        ],
+
+        groups: [
+          { id: 'grp-sakura-04', name: 'Sakura-04', subjectId: 'sub-jp', subjectName: 'Japanese Language', isLanguage: true, level: 'N3', teacherId: 'tch-kenji', teacherName: 'Kenji Takahashi', schedule: 'Mon, Wed, Fri', time: '16:00 – 17:30', durationMin: 90, room: 'Room 204', progressPct: 68 },
+          { id: 'grp-ielts-02', name: 'IELTS-Pro-02', subjectId: 'sub-en', subjectName: 'English / IELTS', isLanguage: true, level: 'IELTS 7.0+', teacherId: 'tch-kenji', teacherName: 'Kenji Takahashi', schedule: 'Tue, Thu, Sat', time: '18:00 – 19:30', durationMin: 90, room: 'Room 301', progressPct: 54 },
+          { id: 'grp-seoul-01', name: 'Seoul-01', subjectId: 'sub-kr', subjectName: 'Korean Language', isLanguage: true, level: 'TOPIK II', teacherId: 'tch-seojun', teacherName: 'Seojun Park', schedule: 'Mon, Wed, Fri', time: '14:00 – 15:30', durationMin: 90, room: 'Room 105', progressPct: 45 }
+        ],
+
+        lessons: [
+          {
+            id: 'les-101', groupId: 'grp-sakura-04',
+            title: 'Lesson 12: 〜ように vs 〜ために (Purpose & Potential)',
+            date: '2026-12-16', time: '16:00 – 17:30', durationMin: 90,
+            summary: '1) ために — intentional action (dictionary form + ために). 2) ように — ability or state change (potential verb + ように).',
+            videoDuration: '18 min', videoWatchedBy: [],
+            materials: ['Lesson 12 Slides (PDF)', 'Audio Dialogue: At the Store', 'Kanji Practice Sheet']
+          },
+          {
+            id: 'les-102', groupId: 'grp-sakura-04',
+            title: 'Lesson 13: Honorific Expressions (Keigo Basics)',
+            date: '2026-12-18', time: '16:00 – 17:30', durationMin: 90,
+            summary: 'Distinguishing Sonkeigo (respectful) and Kenjougo (humble) verb forms in formal conversations.',
+            videoDuration: '22 min', videoWatchedBy: ['stu-azizbek'],
+            materials: ['Keigo Reference Table (PDF)']
+          },
+          {
+            id: 'les-201', groupId: 'grp-ielts-02',
+            title: 'Lesson 8: IELTS Writing Task 2 — Opinion Essay Structure',
+            date: '2026-12-17', time: '18:00 – 19:30', durationMin: 90,
+            summary: '4-paragraph essay structure: Introduction (hook + thesis), Body 1, Body 2, Conclusion.',
+            videoDuration: '25 min', videoWatchedBy: [],
+            materials: ['Band 8 Sample Essays (PDF)', 'Cohesive Devices List']
+          }
+        ],
+
+        attendance: {
+          'les-101': {
+            'stu-azizbek': { status: 'absent', followUpLog: [] },
+            'stu-malika':  { status: 'excused', followUpLog: [] },
+            'stu-jasur':   { status: 'absent', followUpLog: [] },
+            'stu-madina':  { status: 'present', followUpLog: [] }
+          },
+          'les-201': {
+            'stu-azizbek': { status: 'present', followUpLog: [] },
+            'stu-madina':  { status: 'unmarked', followUpLog: [] }
+          }
+        },
+
+        absenceRequests: [
+          {
+            id: 'abs-1', studentId: 'stu-malika', studentName: 'Malika Tursunova', groupId: 'grp-sakura-04',
+            lessonId: 'les-101', lessonTitle: 'Lesson 12: 〜ように vs 〜ために', lessonDate: '2026-12-16',
+            reason: 'Family matter', explanation: 'Accompanying a family member to a clinic appointment.',
+            status: 'approved', teacherNote: 'Approved. Please watch the Lesson 12 video.', createdAt: '09:40'
+          },
+          {
+            id: 'abs-2', studentId: 'stu-azizbek', studentName: 'Azizbek Karimov', groupId: 'grp-sakura-04',
+            lessonId: 'les-102', lessonTitle: 'Lesson 13: Honorific Expressions (Keigo Basics)', lessonDate: '2026-12-18',
+            reason: 'University exam', explanation: 'Final exam at JDU starts at 15:30, may not arrive by 16:00.',
+            status: 'sent', teacherNote: '', createdAt: '11:15'
+          }
+        ],
+
+        homeworks: [
+          {
+            id: 'hw-1', groupId: 'grp-sakura-04',
+            title: 'Lesson 12 Essay: "My Study Goal in Japan" (ように / ために)',
+            instructions: 'Write at least 8 sentences using both ように and ために patterns.',
+            maxPoints: 100, deadline: '2026-12-17 23:59'
+          },
+          {
+            id: 'hw-2', groupId: 'grp-sakura-04',
+            title: 'Lesson 11: "〜たことがある" Experience Sentences',
+            instructions: 'Write 5 personal experiences in Japanese.',
+            maxPoints: 100, deadline: '2026-12-14 23:59'
+          },
+          {
+            id: 'hw-3', groupId: 'grp-ielts-02',
+            title: 'Task 2 Essay: Technology in Education',
+            instructions: 'Write a 250+ word opinion essay with a clear thesis statement.',
+            maxPoints: 100, deadline: '2026-12-19 20:00'
+          }
+        ],
+
+        submissions: {
+          'hw-1__stu-azizbek': { hwId: 'hw-1', studentId: 'stu-azizbek', status: 'submitted', text: '私は日本の大学でITを学ぶために、毎日日本語を勉強しています。', fileName: 'azizbek_lesson12.docx', score: null, teacherFeedback: '' },
+          'hw-1__stu-malika': { hwId: 'hw-1', studentId: 'stu-malika', status: 'under_review', text: '日本語が上手になるように、毎日ニュースを読んでいます。', fileName: 'malika_essay.pdf', score: null, teacherFeedback: '' },
+          'hw-2__stu-azizbek': { hwId: 'hw-2', studentId: 'stu-azizbek', status: 'graded', text: '富士山に登ったことがあります。', fileName: 'azizbek_11.m4a', score: 92, teacherFeedback: 'Great work, Azizbek! Very accurate grammar.' },
+          'hw-3__stu-azizbek': { hwId: 'hw-3', studentId: 'stu-azizbek', status: 'needs_revision', text: 'Technology is good for students...', fileName: 'ielts_draft_1.docx', score: 65, teacherFeedback: 'Please strengthen your thesis statement and complete the AI practice quiz before resubmitting.' }
+        },
+
+        errorBank: [
+          {
+            id: 'err-1', ruleTag: 'Potential Verb + ように (N3)',
+            wrong: '日本語を話すために毎日練習します。',
+            correct: '日本語が話せるように毎日練習します。',
+            aiExplanation: 'When expressing a goal to gain an ability ("so that I can speak"), use a potential verb (話せる) + ように instead of ために.',
+            quizPrompt: 'Choose the correct sentence for "I listen every day so that I can understand Japanese":',
+            quizOptions: [
+              '日本語がわかるために、毎日聞きます。',
+              '日本語がわかるように、毎日聞きます。',
+              '日本語をわかることように、毎日聞きます。'
+            ],
+            correctIdx: 1, mastered: false
+          },
+          {
+            id: 'err-2', ruleTag: 'Topic Particle: は (wa)',
+            wrong: '私日本語を勉強するのが好きです。',
+            correct: '私は日本語を勉強するのが好きです。',
+            aiExplanation: 'Always place the topic marker は (wa) after the subject 私 (I).',
+            quizPrompt: 'Which sentence uses the topic particle は correctly?',
+            quizOptions: [
+              '私は東京へ行きたいです。',
+              '私を東京は行きたいです。',
+              '私東京へ行きたいです。'
+            ],
+            correctIdx: 0, mastered: true
+          }
+        ],
+
+        speakingSessions: [
+          {
+            id: 'spk-1', groupId: 'grp-sakura-04', groupName: 'Sakura-04', level: 'N3',
+            topic: 'Student Life & Part-time Jobs in Japan (アルバイト)',
+            date: '2026-12-16', time: '19:00 – 19:45', capacity: 8,
+            bookedStudentIds: ['stu-malika', 'stu-madina'], status: 'upcoming', feedbackByStudent: {}
+          },
+          {
+            id: 'spk-2', groupId: 'grp-ielts-02', groupName: 'IELTS-Pro-02', level: 'IELTS 7.0+',
+            topic: 'IELTS Speaking Part 2 & 3: Technology & Education',
+            date: '2026-12-18', time: '20:00 – 20:45', capacity: 6,
+            bookedStudentIds: ['stu-azizbek'], status: 'upcoming', feedbackByStudent: {}
+          },
+          {
+            id: 'spk-3', groupId: 'grp-sakura-04', groupName: 'Sakura-04', level: 'N3',
+            topic: 'Travel & Asking for Directions Roleplay',
+            date: '2026-12-12', time: '19:00 – 19:45', capacity: 8,
+            bookedStudentIds: ['stu-azizbek', 'stu-malika'], status: 'completed',
+            feedbackByStudent: { 'stu-azizbek': 'Clear pronunciation and natural pacing. Try using 〜ていただけますか more often. (8.5/10)' }
+          }
+        ],
+
+        speakingVocab: [
+          { word: 'アルバイト (Arubaito)', meaning: 'Part-time job', example: 'コンビニでアルバイトをしています。' },
+          { word: '履歴書 (Rirekisho)', meaning: 'Resume / CV', example: '面接のために履歴書を書きました。' },
+          { word: 'Broaden horizons', meaning: 'Expand perspective (IELTS)', example: 'Studying abroad helps broaden your horizons.' }
+        ],
+
+        onlineSessions: [
+          {
+            id: 'onl-1', groupId: 'grp-sakura-04',
+            title: 'Catch-up Q&A for Lesson 12 Absentees',
+            date: '2026-12-16', time: '20:30 – 21:00',
+            provider: 'Zoom / Google Meet', meetingUrl: '',
+            targetLabel: 'Absent students (Azizbek, Jasur)'
+          }
+        ],
+
+        messages: [
+          { id: 'msg-1', senderRole: 'parent', senderName: 'Bahrom Karimov', text: 'Hello! Azizbek missed Lesson 12 today — will the video catch-up be available?', time: '16:40' },
+          { id: 'msg-2', senderRole: 'teacher', senderName: 'Kenji Takahashi', text: 'Hello Mr. Bahrom! Yes, Lesson 12 video and AI practice are uploaded, and he can join tonight’s online Q&A.', time: '16:50' }
+        ],
+
+        notifications: [
+          { id: 'not-1', targetRoles: ['student', 'parent'], category: 'speaking', title: 'New Speaking Session!', body: 'N3 Speaking scheduled today at 19:00. Confirm your seat.', time: '13:00', read: false, targetPage: 'speaking' },
+          { id: 'not-2', targetRoles: ['student'], category: 'lessons', title: 'You missed Lesson 12', body: 'Watch the video lesson and use AI Helper to catch up.', time: '16:15', read: false, targetPage: 'lessons' },
+          { id: 'not-3', targetRoles: ['teacher'], category: 'absence', title: 'New Absence Request', body: 'Azizbek Karimov requested leave for Lesson 13.', time: '11:15', read: false, targetPage: 'attendance' },
+          { id: 'not-4', targetRoles: ['teacher'], category: 'attendance', title: 'Unexplained Absences', body: 'Azizbek Karimov and Jasur Alimov missed Lesson 12 without notice.', time: '16:10', read: false, targetPage: 'attendance' }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return createDefaultData();
+    }
+
+    let appState = loadState();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} }
+
+    function getCurrentUser() {
+      if (!appState.currentUserEmail) return null;
+      return appState.accounts.find(a => a.email === appState.currentUserEmail) || null;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const el = document.getElementById('appToast');
+      document.getElementById('toastText').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('appModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() { document.getElementById('appModal').classList.add('hidden'); }
+
+    function pushNotification(targetRoles, category, title, body, targetPage) {
+      appState.notifications.unshift({ id: 'not-' + Date.now(), targetRoles, category, title, body, time: 'Just now', read: false, targetPage });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getStatusBadge(status) {
+      const clsMap = {
+        present: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        absent: 'bg-rose-50 text-rose-800 border-rose-200',
+        late: 'bg-amber-50 text-amber-800 border-amber-200',
+        excused: 'bg-sky-50 text-sky-800 border-sky-200',
+        online: 'bg-wine/10 text-wine border-wine/20',
+        unmarked: 'bg-slate-100 text-slate-600 border-slate-200',
+        sent: 'bg-slate-100 text-slate-700 border-slate-200',
+        approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        clarification: 'bg-amber-50 text-amber-800 border-amber-200',
+        rejected: 'bg-rose-50 text-rose-800 border-rose-200',
+        not_started: 'bg-slate-100 text-slate-600 border-slate-200',
+        submitted: 'bg-wine/10 text-wine border-wine/20',
+        under_review: 'bg-amber-50 text-amber-800 border-amber-200',
+        graded: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        needs_revision: 'bg-orange-50 text-orange-800 border-orange-200',
+        upcoming: 'bg-amber-50 text-amber-900 border-amber-200',
+        completed: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      };
+      const label = t('status.' + status) || status;
+      const cls = clsMap[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cls}">${escapeHtml(label)}</span>`;
+    }
+
+    function getNavForRole(role) {
+      if (role === 'teacher') return [
+        { id: 'overview', label: t('nav.overview'), icon: 'layout-dashboard' },
+        { id: 'groups', label: t('nav.groups'), icon: 'users' },
+        { id: 'attendance', label: t('nav.attendance'), icon: 'check-square' },
+        { id: 'homework', label: t('nav.homework'), icon: 'book-open' },
+        { id: 'speaking', label: t('nav.speaking'), icon: 'mic' },
+        { id: 'lessons', label: t('nav.lessons'), icon: 'video' },
+        { id: 'messages', label: t('nav.messages'), icon: 'message-square' }
+      ];
+      if (role === 'student') return [
+        { id: 'overview', label: t('nav.overview'), icon: 'home' },
+        { id: 'absence', label: t('nav.absence'), icon: 'calendar-x' },
+        { id: 'homework', label: t('nav.homework_ai'), icon: 'sparkles' },
+        { id: 'speaking', label: t('nav.speaking'), icon: 'mic' },
+        { id: 'lessons', label: t('nav.lessons'), icon: 'video' },
+        { id: 'messages', label: t('nav.messages'), icon: 'message-square' }
+      ];
+      if (role === 'parent') return [
+        { id: 'overview', label: t('nav.overview'), icon: 'shield-check' },
+        { id: 'homework', label: t('nav.parent_hw'), icon: 'graduation-cap' },
+        { id: 'messages', label: t('nav.messages'), icon: 'message-square' }
+      ];
+      return [
+        { id: 'overview', label: t('nav.overview'), icon: 'building-2' },
+        { id: 'groups', label: t('nav.groups'), icon: 'layers' },
+        { id: 'people', label: t('nav.people'), icon: 'users' }
+      ];
+    }
+
+    function updateLanguageButtons() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.getAttribute('data-set-lang') === appState.lang;
+        btn.className = active
+          ? 'lang-btn px-2.5 py-1 rounded-lg text-xs font-bold transition bg-wine text-white shadow-sm'
+          : 'lang-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition text-wineDeep/75 hover:text-wineDeep';
+      });
+    }
+
+    function renderAuthScreen() {
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      updateLanguageButtons();
+      document.getElementById('authTagline').textContent = t('tagline');
+      document.getElementById('authHeroTitle').textContent = t('heroTitle');
+      document.getElementById('authHeroSub').textContent = t('heroSub');
+      document.getElementById('authSecNoteTitle').textContent = t('secNoteTitle');
+      document.getElementById('authSecNoteBody').textContent = t('secNoteBody');
+      document.getElementById('authFormHeading').textContent = t('signIn');
+      document.getElementById('authFormSub').textContent = t('signInSub');
+      document.getElementById('lblEmail').textContent = t('email');
+      document.getElementById('lblPassword').textContent = t('password');
+      document.getElementById('loginSubmitBtn').textContent = t('signIn');
+      document.getElementById('demoCredsTitle').textContent = t('demoCreds');
+      document.getElementById('demoTeacherLbl').textContent = t('roles.teacher');
+      document.getElementById('demoStudentLbl').textContent = t('roles.student');
+      document.getElementById('demoParentLbl').textContent = t('roles.parent');
+      document.getElementById('demoAdminLbl').textContent = t('roles.admin');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderMain() {
+      const user = getCurrentUser();
+      if (!user) { renderAuthScreen(); return; }
+
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      updateLanguageButtons();
+
+      const roleLabel = t('roles.' + user.role);
+      document.getElementById('headerRoleBadge').textContent = roleLabel;
+      document.getElementById('headerRoleSubtitle').textContent = user.subtitle;
+      document.getElementById('sidebarAvatar').textContent = user.avatar;
+      document.getElementById('sidebarUserName').textContent = user.name;
+      document.getElementById('sidebarUserRole').textContent = roleLabel;
+      document.getElementById('signOutLbl').textContent = t('signOut');
+      document.getElementById('resetBtnLbl').textContent = t('reset');
+      document.getElementById('mobileSignOutBtn').textContent = t('signOut');
+      document.getElementById('notifPanelTitle').textContent = t('notifications');
+      document.getElementById('markAllReadBtn').textContent = t('markAllRead');
+      document.getElementById('sidebarCardTitle').textContent = t('sidebarCardTitle');
+      document.getElementById('sidebarCardDesc').textContent = t('sidebarCardDesc');
+
+      const navItems = getNavForRole(user.role);
+      if (!navItems.some(n => n.id === appState.activePage)) appState.activePage = navItems[0].id;
+      const navHtml = navItems.map(item => `
+        <button data-nav-page="${item.id}" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${item.id === appState.activePage ? 'nav-active' : 'nav-idle'}">
+          <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+          <span class="truncate">${escapeHtml(item.label)}</span>
+        </button>
+      `).join('');
+      document.getElementById('desktopNavLinks').innerHTML = navHtml;
+      document.getElementById('mobileNavLinks').innerHTML = navHtml;
+
+      const roleNotifs = appState.notifications.filter(n => n.targetRoles.includes(user.role));
+      const unread = roleNotifs.filter(n => !n.read).length;
+      const badge = document.getElementById('notifBadge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+      document.getElementById('notifListContainer').innerHTML = roleNotifs.length === 0
+        ? `<div class="p-6 text-center text-xs text-slate-500">${escapeHtml(t('noNotifs'))}</div>`
+        : roleNotifs.map(n => `
+          <button data-notif-id="${n.id}" class="w-full text-left px-4 py-3 hover:bg-roseSoft/60 transition flex items-start gap-2.5 ${n.read ? 'opacity-65' : 'bg-roseSoft/40'}">
+            <span class="mt-1.5 w-2 h-2 rounded-full shrink-0 ${n.read ? 'bg-slate-300' : 'bg-wineMid'}"></span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-wineDeep truncate">${escapeHtml(n.title)}</p>
+                <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(n.time)}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(n.body)}</p>
+            </div>
+          </button>
+        `).join('');
+
+      const main = document.getElementById('mainContent');
+      const r = user.role, p = appState.activePage;
+      if (r === 'teacher') {
+        if (p === 'overview') main.innerHTML = renderTeacherOverview(user);
+        else if (p === 'groups') main.innerHTML = renderTeacherGroups();
+        else if (p === 'attendance') main.innerHTML = renderTeacherAttendance();
+        else if (p === 'homework') main.innerHTML = renderTeacherHomework();
+        else if (p === 'speaking') main.innerHTML = renderSpeakingView(user);
+        else if (p === 'lessons') main.innerHTML = renderLessonsAndOnlineView(user);
+        else if (p === 'messages') main.innerHTML = renderMessagesView(user);
+      } else if (r === 'student') {
+        if (p === 'overview') main.innerHTML = renderStudentOverview(user);
+        else if (p === 'absence') main.innerHTML = renderStudentAbsence();
+        else if (p === 'homework') main.innerHTML = renderStudentHomeworkAndAI();
+        else if (p === 'speaking') main.innerHTML = renderSpeakingView(user);
+        else if (p === 'lessons') main.innerHTML = renderLessonsAndOnlineView(user);
+        else if (p === 'messages') main.innerHTML = renderMessagesView(user);
+      } else if (r === 'parent') {
+        if (p === 'overview') main.innerHTML = renderParentOverview(user);
+        else if (p === 'homework') main.innerHTML = renderParentHomework();
+        else if (p === 'messages') main.innerHTML = renderMessagesView(user);
+      } else if (r === 'admin') {
+        if (p === 'overview') main.innerHTML = renderAdminOverview();
+        else if (p === 'groups') main.innerHTML = renderTeacherGroups(true);
+        else if (p === 'people') main.innerHTML = renderAdminPeople();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // TEACHER VIEWS
+    // =========================================================================
+    function renderTeacherOverview(user) {
+      const pendingAbs = appState.absenceRequests.filter(a => a.status === 'sent');
+      const uncheckedSubs = Object.values(appState.submissions).filter(s => s.status === 'submitted' || s.status === 'under_review');
+      const unexplained = [];
+      Object.entries(appState.attendance).forEach(([lesId, map]) => {
+        Object.entries(map).forEach(([stuId, rec]) => {
+          if (rec.status === 'absent' && rec.followUpLog.length === 0) {
+            const approved = appState.absenceRequests.some(a => a.lessonId === lesId && a.studentId === stuId && a.status === 'approved');
+            if (!approved) {
+              const stu = appState.students.find(s => s.id === stuId);
+              const les = appState.lessons.find(l => l.id === lesId);
+              if (stu && les) unexplained.push({ stu, les });
+            }
+          }
+        });
+      });
+
+      return `
+        <div class="hero-wine rounded-2xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl">${escapeHtml(t('welcomeTeacher'))}, ${escapeHtml(user.name)}!</h1>
+            <p class="text-sm text-rose-100/90 mt-1">${escapeHtml(t('teacherSub'))}</p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button data-goto-page="attendance" class="px-4 py-2.5 rounded-xl bg-white text-wineDeep text-xs font-bold hover:bg-roseSoft">${escapeHtml(t('takeAttendance'))}</button>
+            <button data-goto-page="speaking" class="px-4 py-2.5 rounded-xl bg-gold text-wineDeep text-xs font-bold hover:opacity-95">${escapeHtml(t('addSpeaking'))}</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="card-wine p-4 border-l-4 border-l-wine">
+            <p class="text-xs font-semibold text-slate-500">${escapeHtml(t('unexplainedCard'))}</p>
+            <p class="text-2xl font-display font-extrabold text-wineMid mt-1">${unexplained.length}</p>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(t('unexplainedSub'))}</p>
+          </div>
+          <div class="card-wine p-4 border-l-4 border-l-gold">
+            <p class="text-xs font-semibold text-slate-500">${escapeHtml(t('pendingReqCard'))}</p>
+            <p class="text-2xl font-display font-extrabold text-amber-700 mt-1">${pendingAbs.length}</p>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(t('pendingReqSub'))}</p>
+          </div>
+          <div class="card-wine p-4 border-l-4 border-l-wineLight">
+            <p class="text-xs font-semibold text-slate-500">${escapeHtml(t('uncheckedHwCard'))}</p>
+            <p class="text-2xl font-display font-extrabold text-wineDeep mt-1">${uncheckedSubs.length}</p>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(t('uncheckedHwSub'))}</p>
+          </div>
+          <div class="card-wine p-4 border-l-4 border-l-matcha">
+            <p class="text-xs font-semibold text-slate-500">${escapeHtml(t('upcomingSpkCard'))}</p>
+            <p class="text-2xl font-display font-extrabold text-matcha mt-1">${appState.speakingSessions.filter(s => s.status === 'upcoming').length}</p>
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(t('upcomingSpkSub'))}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="card-wine p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('urgentTitle'))}</h2>
+              <button data-goto-page="attendance" class="text-xs font-bold text-wineMid hover:underline">${escapeHtml(t('goAttendance'))}</button>
+            </div>
+            ${unexplained.map(u => `
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-bold text-rose-950">${escapeHtml(u.stu.name)} — ${escapeHtml(t('unexplainedBadge'))}</p>
+                  <p class="text-xs text-rose-800">${escapeHtml(u.les.title)} • ${escapeHtml(u.stu.parentPhone)}</p>
+                </div>
+                <button data-goto-page="attendance" class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-xs font-bold text-rose-800 shrink-0">${escapeHtml(t('callLog'))}</button>
+              </div>
+            `).join('')}
+            ${pendingAbs.map(req => `
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-sm font-bold text-amber-950">${escapeHtml(req.studentName)} — ${escapeHtml(t('requestedLeave'))}</p>
+                  <p class="text-xs text-amber-800">${escapeHtml(req.lessonDate)} • ${escapeHtml(req.reason)}</p>
+                </div>
+                <button data-goto-page="attendance" class="px-3 py-1.5 rounded-lg bg-white border border-amber-200 text-xs font-bold text-amber-900 shrink-0">${escapeHtml(t('view'))}</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card-wine p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('speakingScheduleTitle'))}</h2>
+              <button data-goto-page="speaking" class="text-xs font-bold text-wineMid hover:underline">${escapeHtml(t('nav.speaking'))} →</button>
+            </div>
+            ${appState.speakingSessions.filter(s => s.status === 'upcoming').map(sp => `
+              <div class="p-3.5 rounded-xl bg-roseSoft border border-wineBorder flex items-center justify-between gap-3">
+                <div>
+                  <span class="px-2 py-0.5 rounded-md bg-wine text-white text-[11px] font-bold">${escapeHtml(sp.groupName)} • ${escapeHtml(sp.level)}</span>
+                  <p class="font-bold text-sm text-wineDeep mt-1">${escapeHtml(sp.topic)}</p>
+                  <p class="text-xs text-slate-600">${escapeHtml(sp.date)} • ${escapeHtml(sp.time)} • ${sp.bookedStudentIds.length}/${sp.capacity}</p>
+                </div>
+                <button data-goto-page="speaking" class="px-3 py-1.5 rounded-lg bg-white border border-wineBorder text-xs font-bold text-wine shrink-0">${escapeHtml(t('manage'))}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeacherGroups(isAdmin = false) {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('groupsTitle'))}</h1>
+          </div>
+          <button id="openCreateGroupBtn" class="btn-wine px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i> ${escapeHtml(t('newGroup'))}
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${appState.groups.map(grp => {
+            const members = appState.students.filter(s => s.groupIds.includes(grp.id));
+            return `
+              <div class="card-wine p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-roseSoft text-wine border border-wineBorder">${escapeHtml(grp.subjectName)} • ${escapeHtml(grp.level)}</span>
+                    <span class="text-xs font-semibold text-slate-500">${escapeHtml(grp.room)}</span>
+                  </div>
+                  <h3 class="font-display font-extrabold text-lg text-wineDeep mt-2">${escapeHtml(grp.name)}</h3>
+                  <div class="mt-3 space-y-1 text-xs text-slate-600">
+                    <p><strong>${escapeHtml(t('roles.teacher'))}:</strong> ${escapeHtml(grp.teacherName)}</p>
+                    <p>${escapeHtml(grp.schedule)} (${escapeHtml(grp.time)}, ${grp.durationMin} min)</p>
+                  </div>
+                </div>
+                <div class="pt-3 border-t border-wineBorder flex gap-2">
+                  <button data-view-group="${grp.id}" class="flex-1 py-2 px-3 rounded-xl border border-wineBorder text-xs font-bold text-wineDeep hover:bg-roseSoft">${escapeHtml(t('members'))} (${members.length})</button>
+                  <button data-add-student-group="${grp.id}" class="py-2 px-3 rounded-xl bg-roseSoft text-xs font-bold text-wine hover:bg-wineBorder/50">${escapeHtml(t('addStudent'))}</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderTeacherAttendance() {
+      const lesson = appState.lessons.find(l => l.id === appState.selectedLessonId) || appState.lessons[0];
+      const group = appState.groups.find(g => g.id === lesson.groupId);
+      const members = appState.students.filter(s => s.groupIds.includes(lesson.groupId));
+      const attMap = appState.attendance[lesson.id] || {};
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('attendanceTitle'))}</h1>
+            <p class="text-sm text-slate-600">${escapeHtml(t('attendanceSub'))}</p>
+          </div>
+          <select id="attendanceLessonSelect" class="px-3 py-2 rounded-xl border border-wineBorder bg-white text-sm font-semibold text-wineDeep">
+            ${appState.lessons.map(l => {
+              const g = appState.groups.find(x => x.id === l.groupId);
+              return `<option value="${l.id}" ${l.id === lesson.id ? 'selected' : ''}>${escapeHtml(g ? g.name : '')} — ${escapeHtml(l.title)}</option>`;
+            }).join('')}
+          </select>
+        </div>
+
+        <div class="card-wine p-5 space-y-3">
+          <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('advanceRequestsTitle'))} (${appState.absenceRequests.length})</h2>
+          <div class="space-y-2.5">
+            ${appState.absenceRequests.map(req => `
+              <div class="p-3.5 rounded-xl border border-wineBorder bg-blushBg flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-sm text-wineDeep">${escapeHtml(req.studentName)}</span>
+                    ${getStatusBadge(req.status)}
+                    <span class="text-xs text-slate-500">${escapeHtml(req.lessonDate)} • ${escapeHtml(req.reason)}</span>
+                  </div>
+                  <p class="text-xs text-slate-700">${escapeHtml(req.lessonTitle)} — <em>"${escapeHtml(req.explanation)}"</em></p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 shrink-0">
+                  <button data-abs-action="approved" data-abs-id="${req.id}" class="px-3 py-1.5 rounded-lg bg-matcha text-white text-xs font-semibold">${escapeHtml(t('approve'))}</button>
+                  <button data-abs-action="clarification" data-abs-id="${req.id}" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold">${escapeHtml(t('clarify'))}</button>
+                  <button data-abs-action="rejected" data-abs-id="${req.id}" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">${escapeHtml(t('reject'))}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card-wine p-5 space-y-3">
+          <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(group ? group.name : '')}</h2>
+          <div class="divide-y divide-roseSoft">
+            ${members.map(stu => {
+              const rec = attMap[stu.id] || { status: 'unmarked', followUpLog: [] };
+              const req = appState.absenceRequests.find(a => a.lessonId === lesson.id && a.studentId === stu.id);
+              const isUnexplained = rec.status === 'absent' && (!req || req.status !== 'approved');
+              return `
+                <div class="py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${isUnexplained ? 'bg-rose-50/70 -mx-2 px-3 rounded-xl' : ''}">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-bold text-sm text-wineDeep">${escapeHtml(stu.name)}</span>
+                      ${isUnexplained ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[11px] font-bold">${escapeHtml(t('unexplainedBadge'))}</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-500">${escapeHtml(t('roles.parent'))}: ${escapeHtml(stu.parentName)} (${escapeHtml(stu.parentPhone)})</p>
+                    ${rec.followUpLog.length > 0 ? `<p class="text-xs text-matcha font-semibold mt-0.5">✓ ${escapeHtml(rec.followUpLog[rec.followUpLog.length - 1].result)}</p>` : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${['present', 'late', 'excused', 'online', 'absent'].map(k => `
+                      <button data-mark-att="${k}" data-stu-id="${stu.id}" data-les-id="${lesson.id}"
+                        class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${rec.status === k ? 'bg-wine text-white border-wine' : 'bg-white border-wineBorder text-slate-700 hover:bg-roseSoft'}">${escapeHtml(t('status.' + k))}</button>
+                    `).join('')}
+                    ${rec.status === 'absent' ? `
+                      <button data-open-followup="${stu.id}" data-les-id="${lesson.id}" class="px-2.5 py-1.5 rounded-lg border border-rose-300 bg-white text-rose-800 text-xs font-bold hover:bg-rose-50">
+                        📞 ${escapeHtml(t('callLog'))}
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTeacherHomework() {
+      const rows = [];
+      appState.homeworks.forEach(hw => {
+        const grp = appState.groups.find(g => g.id === hw.groupId);
+        appState.students.filter(s => s.groupIds.includes(hw.groupId)).forEach(stu => {
+          const key = `${hw.id}__${stu.id}`;
+          const sub = appState.submissions[key] || { status: 'not_started', score: null, teacherFeedback: '' };
+          rows.push({ hw, grp, stu, sub, key });
+        });
+      });
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('hwTitle'))}</h1>
+            <p class="text-sm text-slate-600">${escapeHtml(t('hwSub'))}</p>
+          </div>
+          <button id="openCreateHwModalBtn" class="btn-wine px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i> ${escapeHtml(t('createHw'))}
+          </button>
+        </div>
+
+        <div class="card-wine overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-roseSoft border-b border-wineBorder text-[11px] font-bold uppercase text-wineDeep">
+                  <th class="py-3 px-4">${escapeHtml(t('studentCol'))}</th>
+                  <th class="py-3 px-4">${escapeHtml(t('taskCol'))}</th>
+                  <th class="py-3 px-4">${escapeHtml(t('statusCol'))}</th>
+                  <th class="py-3 px-4">${escapeHtml(t('scoreCol'))}</th>
+                  <th class="py-3 px-4 text-right">${escapeHtml(t('actionCol'))}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-roseSoft text-sm">
+                ${rows.map(r => `
+                  <tr class="hover:bg-blushBg">
+                    <td class="py-3 px-4"><p class="font-bold text-wineDeep">${escapeHtml(r.stu.name)}</p><p class="text-xs text-slate-500">${escapeHtml(r.grp ? r.grp.name : '')}</p></td>
+                    <td class="py-3 px-4"><p class="font-semibold">${escapeHtml(r.hw.title)}</p><p class="text-xs text-slate-500">${escapeHtml(r.hw.deadline)}</p></td>
+                    <td class="py-3 px-4">${getStatusBadge(r.sub.status)}</td>
+                    <td class="py-3 px-4 font-bold text-wine">${r.sub.score !== null ? `${r.sub.score} / ${r.hw.maxPoints}` : '—'}</td>
+                    <td class="py-3 px-4 text-right">
+                      <button data-grade-key="${r.key}" class="px-3 py-1.5 rounded-lg border border-wineBorder bg-white text-xs font-bold text-wine hover:bg-roseSoft">${escapeHtml(t('checkBtn'))}</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // STUDENT VIEWS
+    // =========================================================================
+    function renderStudentOverview(user) {
+      const stuId = user.id;
+      const stu = appState.students.find(s => s.id === stuId);
+      const missedLes = appState.lessons.find(l => (appState.attendance[l.id]?.[stuId]?.status === 'absent'));
+      const upcomingSpk = appState.speakingSessions.filter(s => s.status === 'upcoming');
+
+      return `
+        <div class="hero-wine rounded-2xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/15 border border-gold/40 text-amber-100">
+              🔥 ${stu.streak} day streak • ${stu.xp} XP
+            </span>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl mt-2">${escapeHtml(t('welcomeStudent'))}, ${escapeHtml(user.name)}!</h1>
+            <p class="text-sm text-rose-100/90 mt-1">${escapeHtml(t('studentSub'))}</p>
+          </div>
+          <button data-goto-page="absence" class="px-4 py-2.5 rounded-xl bg-white text-wineDeep text-xs font-bold hover:bg-roseSoft shrink-0 self-start sm:self-auto">
+            ${escapeHtml(t('reportAbsenceBtn'))}
+          </button>
+        </div>
+
+        ${missedLes ? `
+          <div class="card-wine p-4 sm:p-5 border-l-4 border-l-wineMid bg-rose-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase text-wineMid">${escapeHtml(t('missedBannerLabel'))}</span>
+              <h2 class="font-display font-bold text-base text-wineDeep mt-0.5">${escapeHtml(t('missedBannerTitle'))} "${escapeHtml(missedLes.title)}"</h2>
+              <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(t('missedBannerSub'))}</p>
+            </div>
+            <button data-goto-page="lessons" class="btn-wine px-4 py-2 rounded-xl text-xs font-bold shrink-0">${escapeHtml(t('catchUpBtn'))}</button>
+          </div>
+        ` : ''}
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="card-wine p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('nav.homework_ai'))}</h2>
+              <button data-goto-page="homework" class="text-xs font-bold text-wineMid hover:underline">→</button>
+            </div>
+            ${appState.homeworks.filter(hw => stu.groupIds.includes(hw.groupId)).map(hw => {
+              const sub = appState.submissions[`${hw.id}__${stuId}`] || { status: 'not_started' };
+              return `
+                <div class="p-3.5 rounded-xl border border-wineBorder bg-blushBg flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    ${getStatusBadge(sub.status)}
+                    <p class="font-bold text-sm text-wineDeep mt-1 truncate">${escapeHtml(hw.title)}</p>
+                    <p class="text-xs text-slate-500">${escapeHtml(hw.deadline)}</p>
+                  </div>
+                  <button data-goto-page="homework" class="px-3 py-1.5 rounded-lg bg-white border border-wineBorder text-xs font-bold text-wine shrink-0">${escapeHtml(t('checkBtn'))}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="card-wine p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('speakingTitle'))}</h2>
+              <button data-goto-page="speaking" class="text-xs font-bold text-wineMid hover:underline">→</button>
+            </div>
+            ${upcomingSpk.map(sp => {
+              const joined = sp.bookedStudentIds.includes(stuId);
+              return `
+                <div class="p-3.5 rounded-xl border border-wineBorder bg-roseSoft flex items-center justify-between gap-3">
+                  <div>
+                    <span class="text-[11px] font-bold text-wine">${escapeHtml(sp.groupName)} • ${escapeHtml(sp.date)} (${escapeHtml(sp.time)})</span>
+                    <p class="font-bold text-sm text-wineDeep mt-0.5">${escapeHtml(sp.topic)}</p>
+                  </div>
+                  <button data-toggle-spk="${sp.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 ${joined ? 'bg-matcha text-white' : 'btn-wine'}">
+                    ${joined ? escapeHtml(t('joinedBtn')) : escapeHtml(t('joinBtn'))}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentAbsence() {
+      const stuId = 'stu-azizbek';
+      const stu = appState.students.find(s => s.id === stuId);
+      const myLessons = appState.lessons.filter(l => stu.groupIds.includes(l.groupId));
+      const myReqs = appState.absenceRequests.filter(a => a.studentId === stuId);
+
+      return `
+        <div>
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('absenceFormTitle'))}</h1>
+          <p class="text-sm text-slate-600">${escapeHtml(t('absenceFormSub'))}</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <form id="studentAbsenceForm" class="card-wine p-5 space-y-4">
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">${escapeHtml(t('absenceDisclaimer'))}</div>
+            <div>
+              <label class="block text-xs font-bold text-wineDeep mb-1">${escapeHtml(t('selectLesson'))}</label>
+              <select name="lessonId" required class="w-full px-3 py-2 rounded-xl border border-wineBorder bg-white text-sm">
+                ${myLessons.map(l => `<option value="${l.id}">${escapeHtml(l.date)} — ${escapeHtml(l.title)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-wineDeep mb-1">${escapeHtml(t('reason'))}</label>
+              <select name="reason" required class="w-full px-3 py-2 rounded-xl border border-wineBorder bg-white text-sm">
+                <option value="Illness">Illness</option>
+                <option value="University / School Exam">University / School Exam</option>
+                <option value="Family matter">Family matter</option>
+                <option value="Transport issue">Transport issue</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-wineDeep mb-1">${escapeHtml(t('explanation'))}</label>
+              <textarea name="explanation" rows="3" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm"></textarea>
+            </div>
+            <button type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold">${escapeHtml(t('submitNotice'))}</button>
+          </form>
+
+          <div class="card-wine p-5 space-y-3">
+            <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('noticeHistory'))}</h2>
+            ${myReqs.map(a => `
+              <div class="p-3.5 rounded-xl border border-wineBorder bg-blushBg space-y-1">
+                <div class="flex items-center justify-between">${getStatusBadge(a.status)}<span class="text-xs text-slate-500">${escapeHtml(a.lessonDate)}</span></div>
+                <p class="font-bold text-sm text-wineDeep">${escapeHtml(a.lessonTitle)}</p>
+                <p class="text-xs text-slate-600">${escapeHtml(a.reason)}: ${escapeHtml(a.explanation)}</p>
+                ${a.teacherNote ? `<p class="text-xs text-wineMid font-semibold">${escapeHtml(t('roles.teacher'))}: ${escapeHtml(a.teacherNote)}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentHomeworkAndAI() {
+      const stuId = 'stu-azizbek';
+      const stu = appState.students.find(s => s.id === stuId);
+      const hws = appState.homeworks.filter(hw => stu.groupIds.includes(hw.groupId));
+      const activeErr = appState.errorBank.find(e => e.id === appState.activeQuizErrorId) || appState.errorBank[0];
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('nav.homework_ai'))}</h1>
+          </div>
+          <div class="flex bg-roseSoft p-1 rounded-xl border border-wineBorder self-start">
+            <button data-stu-hwtab="tasks" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${appState.studentHwTab === 'tasks' ? 'bg-wine text-white shadow-sm' : 'text-wineDeep'}">${escapeHtml(t('tasksTab'))} (${hws.length})</button>
+            <button data-stu-hwtab="ai_helper" class="px-3.5 py-1.5 rounded-lg text-xs font-bold ${appState.studentHwTab === 'ai_helper' ? 'bg-wine text-white shadow-sm' : 'text-wineDeep'}">${escapeHtml(t('aiTab'))}</button>
+          </div>
+        </div>
+
+        ${appState.studentHwTab === 'tasks' ? `
+          <div class="space-y-4">
+            ${hws.map(hw => {
+              const key = `${hw.id}__${stuId}`;
+              const sub = appState.submissions[key] || { status: 'not_started', text: '', fileName: '', score: null, teacherFeedback: '' };
+              return `
+                <div class="card-wine p-5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">${getStatusBadge(sub.status)}<span class="text-xs font-semibold text-slate-500">${escapeHtml(hw.deadline)} • Max: ${hw.maxPoints}</span></div>
+                  <h3 class="font-display font-bold text-base text-wineDeep">${escapeHtml(hw.title)}</h3>
+                  <p class="text-sm text-slate-600">${escapeHtml(hw.instructions)}</p>
+                  ${sub.teacherFeedback ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950"><strong>${escapeHtml(t('roles.teacher'))} (${sub.score ?? '—'}):</strong> ${escapeHtml(sub.teacherFeedback)}</div>` : ''}
+                  <div class="pt-2 border-t border-wineBorder flex items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500">${escapeHtml(sub.fileName || '')}</span>
+                    <button data-submit-hw="${hw.id}" class="btn-wine px-4 py-2 rounded-xl text-xs font-bold">Submit / Edit</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-6 space-y-3">
+              <div class="p-3 rounded-xl bg-roseSoft border border-wineBorder text-xs text-wineDeep">${escapeHtml(t('aiRuleNote'))}</div>
+              ${appState.errorBank.map(err => `
+                <div class="card-wine p-4 space-y-2.5 ${activeErr.id === err.id ? 'ring-2 ring-wine/40' : ''}">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-roseSoft text-wine">${escapeHtml(err.ruleTag)}</span>
+                    <span class="text-xs font-bold ${err.mastered ? 'text-matcha' : 'text-amber-700'}">${err.mastered ? escapeHtml(t('mastered')) : escapeHtml(t('pendingPractice'))}</span>
+                  </div>
+                  <div class="p-2 rounded-lg bg-rose-50 text-xs text-rose-900">${escapeHtml(err.wrong)}</div>
+                  <div class="p-2 rounded-lg bg-emerald-50 text-xs text-emerald-900">${escapeHtml(err.correct)}</div>
+                  <p class="text-xs text-slate-700"><strong>${escapeHtml(t('aiExplainLbl'))}</strong> ${escapeHtml(err.aiExplanation)}</p>
+                  <button data-select-quiz="${err.id}" class="btn-wine px-3 py-1.5 rounded-lg text-xs font-bold">${escapeHtml(t('takeQuizBtn'))}</button>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="lg:col-span-6 card-wine p-5 space-y-4 self-start">
+              <h3 class="font-display font-bold text-base text-wineDeep">✨ ${escapeHtml(t('quizTitle'))} — ${escapeHtml(activeErr.ruleTag)}</h3>
+              <p class="text-sm font-semibold text-wineDeep">${escapeHtml(activeErr.quizPrompt)}</p>
+              <div class="space-y-2">
+                ${activeErr.quizOptions.map((opt, idx) => `
+                  <button data-answer-quiz="${idx}" data-err-id="${activeErr.id}" class="w-full text-left p-3 rounded-xl border border-wineBorder bg-blushBg hover:bg-roseSoft text-sm font-medium transition">${idx + 1}. ${escapeHtml(opt)}</button>
+                `).join('')}
+              </div>
+              ${appState.quizResultMsg ? `<div class="p-3 rounded-xl bg-roseSoft border border-wineBorder text-xs font-semibold text-wineDeep">${escapeHtml(appState.quizResultMsg)}</div>` : ''}
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    // =========================================================================
+    // SPEAKING CLUB & VIDEO/ONLINE LESSONS (SHARED ROLE-AWARE)
+    // =========================================================================
+    function renderSpeakingView(user) {
+      const isTeacher = user.role === 'teacher';
+      const stuId = 'stu-azizbek';
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('speakingTitle'))}</h1>
+            <p class="text-sm text-slate-600">${escapeHtml(t('speakingSub'))}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex bg-roseSoft p-1 rounded-xl border border-wineBorder">
+              <button data-spk-tab="sessions" class="px-3 py-1.5 rounded-lg text-xs font-bold ${appState.speakingTab === 'sessions' ? 'bg-wine text-white' : 'text-wineDeep'}">${escapeHtml(t('sessionsTab'))}</button>
+              <button data-spk-tab="vocab" class="px-3 py-1.5 rounded-lg text-xs font-bold ${appState.speakingTab === 'vocab' ? 'bg-wine text-white' : 'text-wineDeep'}">${escapeHtml(t('vocabTab'))}</button>
+            </div>
+            ${isTeacher ? `<button id="openCreateSpkBtn" class="btn-wine px-3.5 py-2 rounded-xl text-xs font-bold">+ Speaking</button>` : ''}
+          </div>
+        </div>
+
+        ${appState.speakingTab === 'sessions' ? `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${appState.speakingSessions.map(sp => {
+              const joined = sp.bookedStudentIds.includes(stuId);
+              const myFeedback = sp.feedbackByStudent[stuId];
+              return `
+                <div class="card-wine p-5 flex flex-col justify-between gap-4">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-roseSoft text-wine border border-wineBorder">${escapeHtml(sp.groupName)} • ${escapeHtml(sp.level)}</span>
+                      ${getStatusBadge(sp.status)}
+                    </div>
+                    <h3 class="font-display font-bold text-base text-wineDeep">${escapeHtml(sp.topic)}</h3>
+                    <p class="text-xs text-slate-600">📅 ${escapeHtml(sp.date)} • ⏰ ${escapeHtml(sp.time)} • 👥 ${sp.bookedStudentIds.length}/${sp.capacity}</p>
+                    ${myFeedback ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950"><strong>${escapeHtml(t('roles.teacher'))}:</strong> ${escapeHtml(myFeedback)}</div>` : ''}
+                  </div>
+                  <div class="pt-3 border-t border-wineBorder flex gap-2">
+                    ${isTeacher ? `<button data-spk-feedback="${sp.id}" class="flex-1 btn-wine py-2 rounded-xl text-xs font-bold">${escapeHtml(t('giveFeedback'))}</button>`
+                    : sp.status === 'upcoming' ? `<button data-toggle-spk="${sp.id}" class="flex-1 py-2 rounded-xl text-xs font-bold ${joined ? 'bg-matcha text-white' : 'btn-wine'}">${joined ? escapeHtml(t('joinedBtn')) : escapeHtml(t('joinBtn'))}</button>`
+                    : `<span class="text-xs text-slate-500">${escapeHtml(t('status.completed'))}</span>`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="card-wine p-5 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${appState.speakingVocab.map(v => `
+                <div class="p-3.5 rounded-xl bg-blushBg border border-wineBorder space-y-1">
+                  <p class="font-bold text-sm text-wineDeep">${escapeHtml(v.word)}</p>
+                  <p class="text-xs text-wineMid font-semibold">${escapeHtml(v.meaning)}</p>
+                  <p class="text-xs text-slate-600 italic">"${escapeHtml(v.example)}"</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `}
+      `;
+    }
+
+    function renderLessonsAndOnlineView(user) {
+      const isTeacher = user.role === 'teacher';
+      const stuId = 'stu-azizbek';
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('lessonsTitle'))}</h1>
+            <p class="text-sm text-slate-600">${escapeHtml(t('lessonsSub'))}</p>
+          </div>
+          <div class="flex bg-roseSoft p-1 rounded-xl border border-wineBorder self-start">
+            <button data-les-tab="videos" class="px-3 py-1.5 rounded-lg text-xs font-bold ${appState.lessonsTab === 'videos' ? 'bg-wine text-white' : 'text-wineDeep'}">${escapeHtml(t('videosTab'))}</button>
+            <button data-les-tab="online" class="px-3 py-1.5 rounded-lg text-xs font-bold ${appState.lessonsTab === 'online' ? 'bg-wine text-white' : 'text-wineDeep'}">${escapeHtml(t('onlineTab'))}</button>
+          </div>
+        </div>
+
+        ${appState.lessonsTab === 'videos' ? `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 space-y-4">
+              ${appState.lessons.map(l => {
+                const watched = l.videoWatchedBy.includes(stuId);
+                return `
+                  <div class="card-wine p-5 space-y-3">
+                    <span class="text-xs font-bold text-wine">${escapeHtml(l.date)} • 🎬 ${escapeHtml(l.videoDuration)}</span>
+                    <h3 class="font-display font-bold text-base text-wineDeep">${escapeHtml(l.title)}</h3>
+                    <p class="text-xs text-slate-600">${escapeHtml(l.summary)}</p>
+                    <div class="flex flex-wrap gap-1.5">${l.materials.map(m => `<span class="px-2.5 py-1 rounded-lg bg-roseSoft text-wineDeep text-[11px] font-semibold">📄 ${escapeHtml(m)}</span>`).join('')}</div>
+                    <div class="pt-2 border-t border-wineBorder flex flex-wrap gap-2">
+                      <button data-watch-video="${l.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold ${watched ? 'bg-matcha text-white' : 'btn-wine'}">${watched ? escapeHtml(t('watchedVideo')) : escapeHtml(t('watchVideo'))}</button>
+                      <button data-ask-ai-lesson="${l.id}" class="px-3.5 py-1.5 rounded-xl border border-wineBorder bg-white text-xs font-bold text-wine hover:bg-roseSoft">${escapeHtml(t('askAiLesson'))}</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="lg:col-span-5 card-wine p-5 space-y-3 self-start">
+              <h3 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('aiCatchupTitle'))}</h3>
+              <p class="text-xs text-slate-600">${escapeHtml(t('aiCatchupSub'))}</p>
+              <div class="p-3.5 rounded-xl bg-roseSoft border border-wineBorder text-xs text-wineDeep leading-relaxed min-h-[120px]">
+                ${escapeHtml(appState.aiCatchupResponse || t('aiCatchupEmpty'))}
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="card-wine p-5 space-y-4">
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">${escapeHtml(t('onlineArchNote'))}</div>
+            ${appState.onlineSessions.map(onl => `
+              <div class="p-4 rounded-xl border border-wineBorder bg-blushBg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-wine text-white">${escapeHtml(onl.provider)}</span>
+                  <h3 class="font-display font-bold text-base text-wineDeep mt-1">${escapeHtml(onl.title)}</h3>
+                  <p class="text-xs text-slate-600">${escapeHtml(onl.date)} • ${escapeHtml(onl.time)} • ${escapeHtml(onl.targetLabel)}</p>
+                  <p class="text-xs font-semibold ${onl.meetingUrl ? 'text-matcha' : 'text-amber-700'}">
+                    ${onl.meetingUrl ? escapeHtml(onl.meetingUrl) : 'Setup required: Teacher needs to attach a Zoom/Meet URL'}
+                  </p>
+                </div>
+                ${isTeacher ? `
+                  <form id="saveMeetingUrlForm" data-onl-id="${onl.id}" class="flex gap-2 shrink-0">
+                    <input name="url" value="${escapeHtml(onl.meetingUrl)}" placeholder="https://zoom.us/j/..." class="px-3 py-2 rounded-xl border border-wineBorder text-xs w-48" />
+                    <button type="submit" class="btn-wine px-3.5 py-2 rounded-xl text-xs font-bold">Save</button>
+                  </form>
+                ` : onl.meetingUrl ? `<a href="${escapeHtml(onl.meetingUrl)}" target="_blank" rel="noopener" class="btn-wine px-4 py-2 rounded-xl text-xs font-bold shrink-0">Join Class →</a>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    // =========================================================================
+    // PARENT & ADMIN & MESSAGES
+    // =========================================================================
+    function renderParentOverview(user) {
+      const child = appState.students.find(s => s.id === 'stu-azizbek');
+      const childAbs = appState.absenceRequests.filter(a => a.studentId === child.id);
+      return `
+        <div class="hero-wine rounded-2xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-display font-extrabold text-xl sm:text-2xl">${escapeHtml(t('parentTitle'))} — ${escapeHtml(user.name)}</h1>
+            <p class="text-sm text-rose-100/90 mt-1">${escapeHtml(t('parentSub'))} <strong>${escapeHtml(child.name)}</strong></p>
+          </div>
+          <button data-goto-page="messages" class="px-4 py-2.5 rounded-xl bg-white text-wineDeep text-xs font-bold shrink-0 self-start sm:self-auto">${escapeHtml(t('messageTeacher'))}</button>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="card-wine p-5 space-y-3">
+            <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('parentAlertTitle'))}</h2>
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-950"><strong>${escapeHtml(child.name)}</strong> ${escapeHtml(t('parentAlertBody'))}</div>
+            ${childAbs.map(a => `<div class="p-3 rounded-xl bg-blushBg border border-wineBorder flex items-center justify-between text-xs"><span>${escapeHtml(a.lessonDate)} • ${escapeHtml(a.reason)}</span>${getStatusBadge(a.status)}</div>`).join('')}
+          </div>
+          <div class="card-wine p-5 space-y-3">
+            <h2 class="font-display font-bold text-base text-wineDeep">${escapeHtml(t('telegramTitle'))}</h2>
+            <p class="text-xs text-slate-600">${escapeHtml(t('telegramSub'))}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderParentHomework() {
+      const child = appState.students.find(s => s.id === 'stu-azizbek');
+      const hws = appState.homeworks.filter(hw => child.groupIds.includes(hw.groupId));
+      return `
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(child.name)} — ${escapeHtml(t('nav.parent_hw'))}</h1>
+        <div class="space-y-3">
+          ${hws.map(hw => {
+            const sub = appState.submissions[`${hw.id}__${child.id}`] || { status: 'not_started', score: null, teacherFeedback: '' };
+            return `
+              <div class="card-wine p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">${getStatusBadge(sub.status)} <span class="text-xs text-slate-500">${escapeHtml(hw.deadline)}</span></div>
+                  <p class="font-bold text-sm text-wineDeep mt-1">${escapeHtml(hw.title)}</p>
+                  ${sub.teacherFeedback ? `<p class="text-xs text-slate-700 mt-1">${escapeHtml(sub.teacherFeedback)}</p>` : ''}
+                </div>
+                <div class="text-lg font-display font-extrabold text-wine shrink-0">${sub.score !== null ? `${sub.score} / ${hw.maxPoints}` : '—'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderAdminOverview() {
+      return `
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('roles.admin'))}</h1>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card-wine p-4"><p class="text-xs text-slate-500 font-semibold">${escapeHtml(t('nav.groups'))}</p><p class="text-2xl font-extrabold text-wineDeep mt-1">${appState.groups.length}</p></div>
+          <div class="card-wine p-4"><p class="text-xs text-slate-500 font-semibold">${escapeHtml(t('studentCol'))}</p><p class="text-2xl font-extrabold text-wineDeep mt-1">${appState.students.length}</p></div>
+          <div class="card-wine p-4"><p class="text-xs text-slate-500 font-semibold">${escapeHtml(t('nav.speaking'))}</p><p class="text-2xl font-extrabold text-wineDeep mt-1">${appState.speakingSessions.length}</p></div>
+          <div class="card-wine p-4"><p class="text-xs text-slate-500 font-semibold">${escapeHtml(t('nav.homework'))}</p><p class="text-2xl font-extrabold text-wineDeep mt-1">${appState.homeworks.length}</p></div>
+        </div>
+        ${renderTeacherGroups(true)}
+      `;
+    }
+
+    function renderAdminPeople() {
+      return `
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('nav.people'))}</h1>
+        <div class="card-wine overflow-hidden">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead><tr class="bg-roseSoft border-b border-wineBorder text-[11px] font-bold uppercase text-wineDeep"><th class="py-3 px-4">${escapeHtml(t('roles.student'))}</th><th class="py-3 px-4">${escapeHtml(t('roles.parent'))}</th><th class="py-3 px-4">${escapeHtml(t('nav.groups'))}</th></tr></thead>
+            <tbody class="divide-y divide-roseSoft">
+              ${appState.students.map(s => `
+                <tr><td class="py-3 px-4 font-bold text-wineDeep">${escapeHtml(s.name)}</td><td class="py-3 px-4">${escapeHtml(s.parentName)} (${escapeHtml(s.parentPhone)})</td><td class="py-3 px-4 text-xs">${s.groupIds.map(id => appState.groups.find(g => g.id === id)?.name || id).join(', ')}</td></tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderMessagesView(user) {
+      return `
+        <div>
+          <h1 class="font-display font-extrabold text-xl sm:text-2xl text-wineDeep">${escapeHtml(t('messagesTitle'))}</h1>
+          <p class="text-sm text-slate-600">${escapeHtml(t('messagesSub'))}</p>
+        </div>
+        <div class="card-wine p-5 flex flex-col gap-4">
+          <div class="space-y-3 max-h-96 overflow-y-auto">
+            ${appState.messages.map(m => {
+              const mine = m.senderRole === user.role;
+              return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${mine ? 'bg-wine text-white' : 'bg-roseSoft text-wineDeep'}"><p class="text-[11px] font-bold opacity-75 mb-0.5">${escapeHtml(m.senderName)} • ${escapeHtml(m.time)}</p><p>${escapeHtml(m.text)}</p></div></div>`;
+            }).join('')}
+          </div>
+          <form id="sendMessageForm" class="flex gap-2 pt-3 border-t border-wineBorder">
+            <input name="text" required placeholder="${escapeHtml(t('writeMsg'))}" class="flex-1 px-3.5 py-2.5 rounded-xl border border-wineBorder text-sm" />
+            <button type="submit" class="btn-wine px-4 py-2.5 rounded-xl text-xs font-bold shrink-0">${escapeHtml(t('send'))}</button>
+          </form>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // EVENT HANDLERS
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const langBtn = e.target.closest('[data-set-lang]');
+      if (langBtn) {
+        appState.lang = langBtn.getAttribute('data-set-lang');
+        saveState(); renderMain(); return;
+      }
+
+      const fillBtn = e.target.closest('[data-autofill]');
+      if (fillBtn) {
+        const acc = appState.accounts.find(a => a.role === fillBtn.getAttribute('data-autofill'));
+        if (acc) {
+          document.getElementById('loginEmail').value = acc.email;
+          document.getElementById('loginPassword').value = acc.pass;
+          document.getElementById('loginErrorMsg').classList.add('hidden');
+        }
+        return;
+      }
+
+      if (e.target.closest('#signOutBtn') || e.target.closest('#mobileSignOutBtn')) {
+        appState.currentUserEmail = null;
+        appState.activePage = 'overview';
+        document.getElementById('mobileNavDrawer').classList.add('hidden');
+        saveState(); renderMain(); return;
+      }
+
+      const navBtn = e.target.closest('[data-nav-page], [data-goto-page]');
+      if (navBtn) {
+        appState.activePage = navBtn.getAttribute('data-nav-page') || navBtn.getAttribute('data-goto-page');
+        document.getElementById('mobileNavDrawer').classList.add('hidden');
+        saveState(); renderMain(); return;
+      }
+
+      if (e.target.closest('#notifBellBtn')) { document.getElementById('notifDropdown').classList.toggle('hidden'); return; }
+      if (!e.target.closest('#notifDropdown') && !e.target.closest('#notifBellBtn')) document.getElementById('notifDropdown').classList.add('hidden');
+
+      const user = getCurrentUser();
+      if (e.target.closest('#markAllReadBtn') && user) {
+        appState.notifications.forEach(n => { if (n.targetRoles.includes(user.role)) n.read = true; });
+        saveState(); renderMain(); return;
+      }
+      const notifItem = e.target.closest('[data-notif-id]');
+      if (notifItem) {
+        const n = appState.notifications.find(x => x.id === notifItem.getAttribute('data-notif-id'));
+        if (n) { n.read = true; if (n.targetPage) appState.activePage = n.targetPage; document.getElementById('notifDropdown').classList.add('hidden'); saveState(); renderMain(); }
+        return;
+      }
+
+      if (e.target.closest('#mobileMenuBtn')) { document.getElementById('mobileNavDrawer').classList.remove('hidden'); return; }
+      if (e.target.closest('#closeMobileNavBtn') || e.target.closest('#mobileNavBackdrop')) { document.getElementById('mobileNavDrawer').classList.add('hidden'); return; }
+      if (e.target.closest('#resetDemoBtn')) {
+        const curEmail = appState.currentUserEmail;
+        const curLang = appState.lang;
+        appState = createDefaultData();
+        appState.currentUserEmail = curEmail;
+        appState.lang = curLang;
+        saveState(); renderMain(); showToast('Demo data reset', '🔄'); return;
+      }
+      if (e.target.closest('#modalCloseBtn') || e.target.closest('#modalBackdrop')) { closeModal(); return; }
+
+      const stuTab = e.target.closest('[data-stu-hwtab]');
+      if (stuTab) { appState.studentHwTab = stuTab.getAttribute('data-stu-hwtab'); saveState(); renderMain(); return; }
+      const lesTab = e.target.closest('[data-les-tab]');
+      if (lesTab) { appState.lessonsTab = lesTab.getAttribute('data-les-tab'); saveState(); renderMain(); return; }
+      const spkTab = e.target.closest('[data-spk-tab]');
+      if (spkTab) { appState.speakingTab = spkTab.getAttribute('data-spk-tab'); saveState(); renderMain(); return; }
+
+      const selQuiz = e.target.closest('[data-select-quiz]');
+      if (selQuiz) { appState.activeQuizErrorId = selQuiz.getAttribute('data-select-quiz'); appState.quizResultMsg = ''; saveState(); renderMain(); return; }
+
+      const ansQuiz = e.target.closest('[data-answer-quiz]');
+      if (ansQuiz) {
+        const idx = Number(ansQuiz.getAttribute('data-answer-quiz'));
+        const err = appState.errorBank.find(x => x.id === ansQuiz.getAttribute('data-err-id'));
+        if (err) {
+          if (idx === err.correctIdx) { err.mastered = true; appState.quizResultMsg = '✅ Correct! Practice mastered.'; showToast('Practice mastered!'); }
+          else { appState.quizResultMsg = '❌ Try again: ' + err.aiExplanation; }
+          saveState(); renderMain();
+        }
+        return;
+      }
+
+      const watchBtn = e.target.closest('[data-watch-video]');
+      if (watchBtn) {
+        const les = appState.lessons.find(l => l.id === watchBtn.getAttribute('data-watch-video'));
+        if (les && !les.videoWatchedBy.includes('stu-azizbek')) { les.videoWatchedBy.push('stu-azizbek'); saveState(); renderMain(); showToast('Marked as watched'); }
+        return;
+      }
+      const askAiLes = e.target.closest('[data-ask-ai-lesson]');
+      if (askAiLes) {
+        const les = appState.lessons.find(l => l.id === askAiLes.getAttribute('data-ask-ai-lesson'));
+        if (les) { appState.aiCatchupResponse = `${les.title}: ${les.summary} Recommended: review "${les.materials[0]}".`; saveState(); renderMain(); }
+        return;
+      }
+
+      const togSpk = e.target.closest('[data-toggle-spk]');
+      if (togSpk) {
+        const sp = appState.speakingSessions.find(s => s.id === togSpk.getAttribute('data-toggle-spk'));
+        if (sp) {
+          const i = sp.bookedStudentIds.indexOf('stu-azizbek');
+          if (i >= 0) sp.bookedStudentIds.splice(i, 1);
+          else if (sp.bookedStudentIds.length < sp.capacity) sp.bookedStudentIds.push('stu-azizbek');
+          saveState(); renderMain(); showToast('Updated Speaking booking', '🎙️');
+        }
+        return;
+      }
+
+      if (e.target.closest('#openCreateSpkBtn')) {
+        openModal('Schedule Speaking Session', `
+          <form id="createSpkForm" class="space-y-3">
+            <select name="groupId" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm">
+              ${appState.groups.filter(g => g.isLanguage).map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('')}
+            </select>
+            <input name="topic" required placeholder="Topic" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            <div class="grid grid-cols-2 gap-3">
+              <input name="date" type="date" value="2026-12-19" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+              <input name="time" value="19:00 – 19:45" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            </div>
+            <button type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold">Publish & Notify</button>
+          </form>
+        `);
+        return;
+      }
+
+      const spkFbBtn = e.target.closest('[data-spk-feedback]');
+      if (spkFbBtn) {
+        openModal('Add Speaking Feedback', `
+          <form id="spkFeedbackForm" data-spk-id="${spkFbBtn.getAttribute('data-spk-feedback')}" class="space-y-3">
+            <textarea name="feedback" required rows="3" placeholder="Fluency, pronunciation, grammar feedback..." class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm"></textarea>
+            <button type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold">Save</button>
+          </form>
+        `);
+        return;
+      }
+
+      const absBtn = e.target.closest('[data-abs-action]');
+      if (absBtn) {
+        const action = absBtn.getAttribute('data-abs-action');
+        const req = appState.absenceRequests.find(a => a.id === absBtn.getAttribute('data-abs-id'));
+        if (req) {
+          req.status = action;
+          req.teacherNote = action === 'approved' ? 'Approved.' : action === 'clarification' ? 'Please clarify.' : 'Rejected.';
+          if (action === 'approved') {
+            if (!appState.attendance[req.lessonId]) appState.attendance[req.lessonId] = {};
+            appState.attendance[req.lessonId][req.studentId] = { status: 'excused', followUpLog: [] };
+          }
+          saveState(); renderMain(); showToast('Updated');
+        }
+        return;
+      }
+
+      const markBtn = e.target.closest('[data-mark-att]');
+      if (markBtn) {
+        const lesId = markBtn.getAttribute('data-les-id'), stuId = markBtn.getAttribute('data-stu-id');
+        if (!appState.attendance[lesId]) appState.attendance[lesId] = {};
+        const prev = appState.attendance[lesId][stuId] || { followUpLog: [] };
+        appState.attendance[lesId][stuId] = { status: markBtn.getAttribute('data-mark-att'), followUpLog: prev.followUpLog || [] };
+        saveState(); renderMain(); showToast('Attendance saved'); return;
+      }
+
+      const followBtn = e.target.closest('[data-open-followup]');
+      if (followBtn) {
+        const stuId = followBtn.getAttribute('data-open-followup'), lesId = followBtn.getAttribute('data-les-id');
+        const stu = appState.students.find(s => s.id === stuId);
+        openModal(`Follow-up — ${stu.name}`, `
+          <div class="space-y-3 text-xs">
+            <p><strong>Student:</strong> ${escapeHtml(stu.phone)} | <strong>Parent:</strong> ${escapeHtml(stu.parentPhone)}</p>
+            <form id="followUpForm" data-stu-id="${stuId}" data-les-id="${lesId}" class="space-y-3">
+              <textarea name="result" required rows="3" placeholder="Record call/contact result..." class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm"></textarea>
+              <button type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold">Save</button>
+            </form>
+          </div>
+        `);
+        return;
+      }
+
+      if (e.target.closest('#openCreateGroupBtn')) {
+        openModal('Create Group', `
+          <form id="createGroupForm" class="space-y-3">
+            <input name="name" required placeholder="Group name" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            <select name="subjectId" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm">
+              ${appState.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}
+            </select>
+            <input name="level" required placeholder="Level (N3 / IELTS 7.0)" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            <button type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold">Create</button>
+          </form>
+        `);
+        return;
+      }
+
+      const viewGrp = e.target.closest('[data-view-group]');
+      if (viewGrp) {
+        const gid = viewGrp.getAttribute('data-view-group');
+        const grp = appState.groups.find(g => g.id === gid);
+        const members = appState.students.filter(s => s.groupIds.includes(gid));
+        openModal(`${grp.name} — Members`, members.map(m => `<div class="p-2.5 border-b border-roseSoft text-xs"><strong>${escapeHtml(m.name)}</strong> • Parent: ${escapeHtml(m.parentName)}</div>`).join(''));
+        return;
+      }
+
+      const addStuGrp = e.target.closest('[data-add-student-group]');
+      if (addStuGrp) {
+        openModal('Add Student', `
+          <form id="addStuForm" data-gid="${addStuGrp.getAttribute('data-add-student-group')}" class="space-y-3">
+            <input name="name" required placeholder="Student full name" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            <input name="parentName" required placeholder="Parent full name" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            <button type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold">Add</button>
+          </form>
+        `);
+        return;
+      }
+
+      if (e.target.closest('#openCreateHwModalBtn')) {
+        openModal('Create Homework', `
+          <form id="createHwForm" class="space-y-3">
+            <select name="groupId" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm">
+              ${appState.groups.map(g => `<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('')}
+            </select>
+            <input name="title" required placeholder="Title" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            <textarea name="instructions" required rows="3" placeholder="Instructions..." class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm"></textarea>
+            <input name="deadline" value="2026-12-20 23:59" required class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            <button type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold">Publish</button>
+          </form>
+        `);
+        return;
+      }
+
+      const gradeBtn = e.target.closest('[data-grade-key]');
+      if (gradeBtn) {
+        const key = gradeBtn.getAttribute('data-grade-key');
+        const sub = appState.submissions[key] || { text: '', score: '', teacherFeedback: '' };
+        openModal('Grade Homework', `
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-roseSoft text-xs">${sub.text ? escapeHtml(sub.text) : 'No submission yet'}</div>
+            <form id="gradeHwForm" data-grade-key="${key}" class="space-y-3">
+              <input name="score" type="number" max="100" min="0" value="${sub.score ?? ''}" required placeholder="Score (0-100)" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+              <textarea name="feedback" rows="3" required placeholder="Teacher feedback..." class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm">${escapeHtml(sub.teacherFeedback)}</textarea>
+              <div class="flex gap-2">
+                <button type="submit" value="graded" class="flex-1 btn-wine py-2 rounded-xl text-xs font-bold">Grade</button>
+                <button type="submit" value="needs_revision" class="flex-1 bg-amber-500 text-white py-2 rounded-xl text-xs font-bold">Return for Revision</button>
+              </div>
+            </form>
+          </div>
+        `);
+        return;
+      }
+
+      const subHwBtn = e.target.closest('[data-submit-hw]');
+      if (subHwBtn) {
+        openModal('Submit Homework', `
+          <form id="stuSubHwForm" data-hw-id="${subHwBtn.getAttribute('data-submit-hw')}" class="space-y-3">
+            <textarea name="text" required rows="4" placeholder="Your answer..." class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm"></textarea>
+            <input name="fileName" value="azizbek_homework.pdf" class="w-full px-3 py-2 rounded-xl border border-wineBorder text-sm" />
+            <button type="submit" class="w-full btn-wine py-2.5 rounded-xl text-sm font-bold">Submit</button>
+          </form>
+        `);
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'attendanceLessonSelect') { appState.selectedLessonId = e.target.value; saveState(); renderMain(); }
+    });
+
+    document.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target, fd = new FormData(f);
+
+      if (f.id === 'loginForm') {
+        const email = (fd.get('email') || '').trim().toLowerCase();
+        const pass = fd.get('password') || '';
+        const acc = appState.accounts.find(a => a.email.toLowerCase() === email && a.pass === pass);
+        if (!acc) {
+          const errEl = document.getElementById('loginErrorMsg');
+          errEl.textContent = t('invalidCreds');
+          errEl.classList.remove('hidden');
+          return;
+        }
+        appState.currentUserEmail = acc.email;
+        appState.activePage = 'overview';
+        saveState();
+        renderMain();
+        return;
+      }
+
+      if (f.id === 'studentAbsenceForm') {
+        const les = appState.lessons.find(l => l.id === fd.get('lessonId'));
+        appState.absenceRequests.unshift({
+          id: 'abs-' + Date.now(), studentId: 'stu-azizbek', studentName: 'Azizbek Karimov',
+          groupId: les.groupId, lessonId: les.id, lessonTitle: les.title, lessonDate: les.date,
+          reason: fd.get('reason'), explanation: fd.get('explanation') || '—', status: 'sent', teacherNote: '', createdAt: 'Just now'
+        });
+        pushNotification(['teacher', 'parent'], 'absence', 'New Absence Request', `Azizbek: ${les.title}`, 'attendance');
+        saveState(); renderMain(); showToast('Notification sent');
+      }
+      else if (f.id === 'followUpForm') {
+        const lesId = f.getAttribute('data-les-id'), stuId = f.getAttribute('data-stu-id');
+        if (!appState.attendance[lesId]) appState.attendance[lesId] = {};
+        if (!appState.attendance[lesId][stuId]) appState.attendance[lesId][stuId] = { status: 'absent', followUpLog: [] };
+        appState.attendance[lesId][stuId].followUpLog.push({ result: fd.get('result') });
+        closeModal(); saveState(); renderMain(); showToast('Saved');
+      }
+      else if (f.id === 'createSpkForm') {
+        const grp = appState.groups.find(g => g.id === fd.get('groupId'));
+        appState.speakingSessions.unshift({
+          id: 'spk-' + Date.now(), groupId: grp.id, groupName: grp.name, level: grp.level,
+          topic: fd.get('topic'), date: fd.get('date'), time: fd.get('time'),
+          capacity: 8, bookedStudentIds: [], status: 'upcoming', feedbackByStudent: {}
+        });
+        pushNotification(['student', 'parent'], 'speaking', 'New Speaking Session', `${grp.name}: ${fd.get('topic')}`, 'speaking');
+        closeModal(); saveState(); renderMain(); showToast('Speaking session published', '🎙️');
+      }
+      else if (f.id === 'spkFeedbackForm') {
+        const sp = appState.speakingSessions.find(s => s.id === f.getAttribute('data-spk-id'));
+        if (sp) { sp.feedbackByStudent['stu-azizbek'] = fd.get('feedback'); sp.status = 'completed'; }
+        closeModal(); saveState(); renderMain(); showToast('Feedback saved');
+      }
+      else if (f.id === 'saveMeetingUrlForm') {
+        const onl = appState.onlineSessions.find(o => o.id === f.getAttribute('data-onl-id'));
+        if (onl) onl.meetingUrl = fd.get('url').trim();
+        saveState(); renderMain(); showToast('Meeting link saved');
+      }
+      else if (f.id === 'createGroupForm') {
+        const sub = appState.subjects.find(s => s.id === fd.get('subjectId'));
+        appState.groups.push({ id: 'grp-' + Date.now(), name: fd.get('name'), subjectId: sub.id, subjectName: sub.name, isLanguage: sub.isLanguage, level: fd.get('level'), teacherId: 'tch-kenji', teacherName: 'Kenji Takahashi', schedule: 'Mon, Wed, Fri', time: '15:00 – 16:30', durationMin: 90, room: 'Room 205', progressPct: 0 });
+        closeModal(); saveState(); renderMain(); showToast('Group created');
+      }
+      else if (f.id === 'addStuForm') {
+        appState.students.push({ id: 'stu-' + Date.now(), name: fd.get('name'), phone: '+998 90 000 00 00', parentName: fd.get('parentName'), parentPhone: '+998 90 000 00 01', groupIds: [f.getAttribute('data-gid')], xp: 0, streak: 0 });
+        closeModal(); saveState(); renderMain(); showToast('Student added');
+      }
+      else if (f.id === 'createHwForm') {
+        appState.homeworks.unshift({ id: 'hw-' + Date.now(), groupId: fd.get('groupId'), title: fd.get('title'), instructions: fd.get('instructions'), maxPoints: 100, deadline: fd.get('deadline') });
+        pushNotification(['student', 'parent'], 'homework', 'New Homework', fd.get('title'), 'homework');
+        closeModal(); saveState(); renderMain(); showToast('Homework published');
+      }
+      else if (f.id === 'gradeHwForm') {
+        const key = f.getAttribute('data-grade-key'), [hwId, stuId] = key.split('__');
+        const dec = e.submitter ? e.submitter.value : 'graded';
+        if (!appState.submissions[key]) appState.submissions[key] = { hwId, studentId: stuId, text: '', fileName: '' };
+        appState.submissions[key].status = dec;
+        appState.submissions[key].score = Number(fd.get('score'));
+        appState.submissions[key].teacherFeedback = fd.get('feedback');
+        closeModal(); saveState(); renderMain(); showToast('Graded');
+      }
+      else if (f.id === 'stuSubHwForm') {
+        const hwId = f.getAttribute('data-hw-id');
+        appState.submissions[`${hwId}__stu-azizbek`] = { hwId, studentId: 'stu-azizbek', status: 'submitted', text: fd.get('text'), fileName: fd.get('fileName'), score: null, teacherFeedback: '' };
+        closeModal(); saveState(); renderMain(); showToast('Submitted');
+      }
+      else if (f.id === 'sendMessageForm') {
+        const user = getCurrentUser();
+        if (user) {
+          appState.messages.push({ id: 'msg-' + Date.now(), senderRole: user.role, senderName: user.name, text: fd.get('text'), time: 'Just now' });
+          saveState(); renderMain(); showToast('Message sent', '💬');
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => renderMain());
+  </script>
+</body>
+</html>
